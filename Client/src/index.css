@@ -1,0 +1,253 @@
+:root {
+  --bg-main: #121214;
+  --bg-card: #1a1b1e;
+  --bg-hover: #25262b;
+  --text-main: #e0e0e0;
+  --text-muted: #9ca3af;
+  --accent: #9b4d96;
+  --accent-hover: #b057ab;
+  --border-color: #2c2d33;
+  --cell-out: #161719;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#root {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Header & Navigation Links styling */
+header {
+  background-color: var(--bg-card);
+  padding: 20px 30px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  border: 1px solid var(--border-color);
+}
+
+header h3 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+header ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 20px;
+}
+
+header ul li a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+header ul li a:hover {
+  color: var(--accent);
+}
+
+/* Main Title & Calendar Wrapper Container */
+.wrap {
+  background-color: var(--bg-card);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 30px;
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-main);
+  text-align: center;
+  margin: 0 0 10px 0;
+}
+
+/* Calendar Control Bar (Prev / Next & Month Title) */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+
+.bar h2 {
+  font-size: 1.3rem;
+  color: var(--accent);
+  font-weight: 600;
+  text-transform: capitalize;
+  margin: 0;
+  background-color: rgba(155, 77, 150, 0.1);
+  padding: 8px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(155, 77, 150, 0.3);
+}
+
+button.b {
+  background-color: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button.b:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Calendar Grid & Cells */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--bg-card);
+}
+
+.wd {
+  padding: 12px 6px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: var(--bg-hover);
+  border-bottom: 1px solid var(--border-color);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cell {
+  min-height: 105px;
+  padding: 8px;
+  border-right: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background-color: var(--bg-card);
+  transition: background-color 0.2s ease;
+}
+
+.cell:nth-child(7n) {
+  border-right: none;
+}
+
+.cell.out {
+  background-color: var(--cell-out);
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.dn {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  align-self: flex-start;
+}
+
+/* Responsive layout adjustments */
+@media (max-width: 768px) {
+  #root {
+    padding: 10px;
+  }
+  .wrap {
+    padding: 15px;
+  }
+  .cell {
+    min-height: 75px;
+    padding: 4px;
+  }
+  h1 {
+    font-size: 1.5rem;
+  }
+}
+
+/* Modern Header Flexbox Layout */
+.header-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--bg-card);
+  padding: 20px 30px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-color);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Stylish Welcome Text */
+.welcome-box h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.username-highlight {
+  color: var(--accent);
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+/* Horizontal Nav List with Card Links */
+.nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.nav-list li a.b {
+  text-decoration: none;
+  display: inline-block;
+}
+
+/* Responsive adjustment for smaller screens */
+@media (max-width: 768px) {
+  .header-container {
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+  }
+}
