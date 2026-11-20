@@ -1,0 +1,63 @@
+/* Wrapper per la lista di badge dentro la singola cella */
+.cell-events-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+/* Badge del singolo evento */
+.eventBadge {
+  /* Colore di default (viola accento) se --user-color non viene passato */
+  --badge-color: var(--user-color, #9b4d96);
+
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: #f3f4f6;
+
+  /* Sfondo semi-trasparente ricavato dal colore utente + bordo sinistro pieno */
+  background-color: color-mix(in srgb, var(--badge-color) 24%, #1a1b1e);
+  border: 1px solid color-mix(in srgb, var(--badge-color) 55%, transparent);
+  border-left: 3px solid var(--badge-color);
+
+  /* Taglio pulito del testo se l'evento ha un titolo lungo */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.14s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Effetto hover con leggera elevazione e luminosità */
+.eventBadge:hover {
+  transform: translateY(-1px);
+  background-color: color-mix(in srgb, var(--badge-color) 36%, #1a1b1e);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.eventBadge:active {
+  transform: translateY(0);
+}
+
+/* Attenuazione automatica quando l'evento cade in una cella fuori mese */
+.cell.out .eventBadge {
+  opacity: 0.5;
+  filter: saturate(0.75);
+}
+
+/* Adattamento per schermi piccoli */
+@media (max-width: 768px) {
+  .eventBadge {
+    font-size: 0.66rem;
+    padding: 2px 5px;
+    border-left-width: 2px;
+  }
+}

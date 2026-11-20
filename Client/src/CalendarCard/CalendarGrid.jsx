@@ -8,9 +8,9 @@ import {
     format 
 } from 'date-fns';
 import { it } from 'date-fns/locale';
-import style from './index.css'
+import CalendarEvent from './CalendarEvent';
 
-export default function CalendarGrid ({ currentDate }){
+export default function CalendarGrid ({ currentDate, events, users }){
 
     const monthStart = startOfMonth(currentDate);
     const monthEnd = endOfMonth(currentDate);
@@ -48,7 +48,11 @@ export default function CalendarGrid ({ currentDate }){
                             {format(dayItem, 'd')}
                         </span>
                         
-                        {/* TODO: Here you can filter your 'events' array and map through events matching dayItem */}
+                       <CalendarEvent 
+                            date={dayItem} 
+                            events={events}
+                            users={users}
+                        />
                     </div>
                 );
             })}

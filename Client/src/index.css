@@ -2,13 +2,40 @@
   --bg-main: #121214;
   --bg-card: #1a1b1e;
   --bg-hover: #25262b;
-  --text-main: #e0e0e0;
+  --text-main: #e6e7eb;
   --text-muted: #9ca3af;
   --accent: #9b4d96;
   --accent-hover: #b057ab;
+  --accent-soft: rgba(155, 77, 150, 0.14);
+  --accent-border: rgba(155, 77, 150, 0.35);
   --border-color: #2c2d33;
-  --cell-out: #161719;
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+
+  /* Calendar cell contrast tokens */
+  --cell-in: #202227;
+  --cell-in-hover: #26282e;
+  --cell-out: #0e0f12;
+  --dn-in: #909196;
+  --dn-out: #525660;
+
+  /* Event status colors tuned for dark surfaces */
+  --ev-approved-bg: rgba(46, 160, 115, 0.18);
+  --ev-approved-fg: #6ee7b7;
+  --ev-approved-bd: rgba(46, 160, 115, 0.45);
+
+  --ev-pending-bg: rgba(217, 119, 6, 0.18);
+  --ev-pending-fg: #fcd34d;
+  --ev-pending-bd: rgba(217, 119, 6, 0.45);
+
+  --ev-wfh-bg: rgba(155, 77, 150, 0.22);
+  --ev-wfh-fg: #e9b7e6;
+  --ev-wfh-bd: rgba(155, 77, 150, 0.5);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
@@ -25,196 +52,28 @@ body {
 
 #root {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 20px;
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
-/* Header & Navigation Links styling */
-header {
-  background-color: var(--bg-card);
-  padding: 20px 30px;
-  border-radius: 16px;
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
-  border: 1px solid var(--border-color);
-}
-
-header h3 {
-  margin: 0;
-  font-size: 1.4rem;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-header ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  gap: 20px;
-}
-
-header ul li a {
-  color: var(--text-muted);
-  text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 500;
-  transition: color 0.2s ease;
-}
-
-header ul li a:hover {
-  color: var(--accent);
-}
-
-/* Main Title & Calendar Wrapper Container */
-.wrap {
-  background-color: var(--bg-card);
-  border-radius: 20px;
-  box-shadow: var(--shadow);
-  padding: 30px;
-  border: 1px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-h1 {
-  font-size: 2rem;
-  font-weight: 700;
-  color: var(--text-main);
-  text-align: center;
-  margin: 0 0 10px 0;
-}
-
-/* Calendar Control Bar (Prev / Next & Month Title) */
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 0;
-}
-
-.bar h2 {
-  font-size: 1.3rem;
-  color: var(--accent);
-  font-weight: 600;
-  text-transform: capitalize;
-  margin: 0;
-  background-color: rgba(155, 77, 150, 0.1);
-  padding: 8px 20px;
-  border-radius: 20px;
-  border: 1px solid rgba(155, 77, 150, 0.3);
-}
-
-button.b {
-  background-color: transparent;
-  border: 1px solid var(--border-color);
-  color: var(--text-main);
-  border-radius: 12px;
-  padding: 8px 16px;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-button.b:hover {
-  background-color: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-/* Calendar Grid & Cells */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  overflow: hidden;
-  background-color: var(--bg-card);
-}
-
-.wd {
-  padding: 12px 6px;
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  background-color: var(--bg-hover);
-  border-bottom: 1px solid var(--border-color);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.cell {
-  min-height: 105px;
-  padding: 8px;
-  border-right: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background-color: var(--bg-card);
-  transition: background-color 0.2s ease;
-}
-
-.cell:nth-child(7n) {
-  border-right: none;
-}
-
-.cell.out {
-  background-color: var(--cell-out);
-  color: var(--text-muted);
-  opacity: 0.5;
-}
-
-.dn {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  align-self: flex-start;
-}
-
-/* Responsive layout adjustments */
-@media (max-width: 768px) {
-  #root {
-    padding: 10px;
-  }
-  .wrap {
-    padding: 15px;
-  }
-  .cell {
-    min-height: 75px;
-    padding: 4px;
-  }
-  h1 {
-    font-size: 1.5rem;
-  }
-}
-
-/* Modern Header Flexbox Layout */
+/* Top Header */
 .header-container {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
   background-color: var(--bg-card);
-  padding: 20px 30px;
+  padding: 18px 28px;
   border-radius: 16px;
   box-shadow: var(--shadow);
   border: 1px solid var(--border-color);
   width: 100%;
-  box-sizing: border-box;
 }
 
-/* Stylish Welcome Text */
 .welcome-box h3 {
   margin: 0;
   font-size: 1.3rem;
@@ -228,7 +87,6 @@ button.b:hover {
   text-transform: capitalize;
 }
 
-/* Horizontal Nav List with Card Links */
 .nav-list {
   list-style: none;
   padding: 0;
@@ -236,6 +94,7 @@ button.b:hover {
   display: flex;
   gap: 12px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .nav-list li a.b {
@@ -243,11 +102,310 @@ button.b:hover {
   display: inline-block;
 }
 
-/* Responsive adjustment for smaller screens */
+/* Main Dashboard Two-Column Layout */
+.dashboard-layout {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+}
+
+.upcoming-column {
+  flex: 0 0 280px;
+  width: 280px;
+}
+
+.calendar-column {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Shared Card Container */
+.wrap {
+  background-color: var(--bg-card);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 24px 28px;
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+h1 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+/* Calendar Header Bar: Title on left, Month Navigation on right */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+}
+
+.month-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--bg-main);
+  padding: 5px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+}
+
+.bar h2 {
+  font-size: 0.98rem;
+  color: var(--text-main);
+  font-weight: 600;
+  text-transform: capitalize;
+  margin: 0;
+  background-color: var(--accent-soft);
+  padding: 6px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--accent-border);
+  white-space: nowrap;
+}
+
+/* Buttons */
+button.b,
+a.b {
+  background-color: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  border-radius: 10px;
+  padding: 7px 13px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+button.b:hover,
+a.b:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+button.b:active,
+a.b:active {
+  transform: scale(0.98);
+}
+
+button.b.primary {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+button.b.primary:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* Calendar Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: var(--bg-card);
+}
+
+.wd {
+  padding: 11px 8px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: var(--bg-hover);
+  border-bottom: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.wd:last-child {
+  border-right: none;
+}
+
+/* Current month cells (brighter and highlighted) */
+.cell {
+  min-height: 112px;
+  padding: 8px;
+  border-right: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background-color: var(--cell-in);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  min-width: 0;
+}
+
+.cell:hover {
+  background-color: var(--cell-in-hover);
+}
+
+.cell:nth-child(7n) {
+  border-right: none;
+}
+
+/* Last row bottom borders handled cleanly by container rounding */
+.cell:nth-last-child(-n+7) {
+  border-bottom: none;
+}
+
+/* Out-of-month cells (darker and subtle pattern) */
+.cell.out {
+  background-color: var(--cell-out);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    rgba(255, 255, 255, 0.02) 8px,
+    rgba(255, 255, 255, 0.02) 16px
+  );
+  color: var(--text-muted);
+}
+
+.cell.out:hover {
+  background-color: var(--cell-out);
+}
+
+.cell.out .dn {
+  color: var(--dn-out);
+  opacity: 0.7;
+}
+
+.cell.out .event-chip {
+  opacity: 0.55;
+}
+
+.cell.today {
+  background-color: rgba(155, 77, 150, 0.06);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+
+.dn {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--dn-in);
+  align-self: flex-end;
+  line-height: 1;
+}
+
+.cell.today .dn {
+  background-color: var(--accent);
+  color: #fff;
+  padding: 3px 7px;
+  border-radius: 999px;
+}
+
+/* Event Chips inside Calendar Cells */
+.event-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  line-height: 1.25;
+  text-align: left;
+  border: 1px solid transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-chip .ev-user {
+  font-weight: 600;
+}
+
+.event-chip .ev-type {
+  font-size: 0.7rem;
+  opacity: 0.9;
+}
+
+.event-chip.approved {
+  background-color: var(--ev-approved-bg);
+  color: var(--ev-approved-fg);
+  border-color: var(--ev-approved-bd);
+}
+
+.event-chip.pending {
+  background-color: var(--ev-pending-bg);
+  color: var(--ev-pending-fg);
+  border-color: var(--ev-pending-bd);
+}
+
+.event-chip.wfh {
+  background-color: var(--ev-wfh-bg);
+  color: var(--ev-wfh-fg);
+  border-color: var(--ev-wfh-bd);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+  .dashboard-layout {
+    flex-direction: column;
+  }
+
+  .upcoming-column {
+    flex: none;
+    width: 100%;
+  }
+}
+
 @media (max-width: 768px) {
+  #root {
+    padding: 12px;
+    gap: 16px;
+  }
+
   .header-container {
     flex-direction: column;
-    gap: 15px;
+    gap: 14px;
+    padding: 16px;
     text-align: center;
+  }
+
+  .wrap {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .month-switcher {
+    justify-content: space-between;
+  }
+
+  .cell {
+    min-height: 76px;
+    padding: 5px;
+  }
+
+  .event-chip {
+    font-size: 0.68rem;
+    padding: 3px 5px;
   }
 }

@@ -1,21 +1,62 @@
 import { useState, useEffect } from 'react';
-import CalendarHeader from './CalendarHeader';
-import CalendarGrid from './CalendarGrid';
+import { parseISO } from "date-fns";
+import CalendarCard from './CalendarCard/CalendarCard';
+import UpcomingEventsCard from './UpcomingEventsCard';
+import './index.css';
 
 export default function LeaveManagerDashboard() {
-    // State for the currently displayed month/year
-    const [currentDate, setCurrentDate] = useState(new Date());
-    
     // State to store events fetched from the Flask backend)
     const [events, setEvents] = useState([]);
+    const [users, setUsers] = useState([]);
 
-    /*
-    // Fetch events when the component mounts or currentDate changes (placeholder)
+
     useEffect(() => {
-        // TODO: Implement Axios GET request to Flask here
-        // axios.get('/api/events').then(...)
-    }, [currentDate]);
-    */
+        const fetchEvents = async () => {
+            try {
+                const response = await fetch("http://localhost:8080/api/events");
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status in events fetch: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                const parsedEvents = data.map((item) => ({
+                    ...item,
+                    startDate: parseISO(item.startDate),
+                    endDate: parseISO(item.endDate),
+                }));
+                
+                setEvents(parsedEvents);
+            } catch (error) {
+                console.error("Error fetching events from server:", error);
+            }
+        };
+
+        fetchEvents();
+    }, []);
+
+    useEffect(() => {
+        const fetchUsers = async () => {
+            try {
+                const response = await fetch("http://localhost:8080/api/users");
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status in user fetch: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                setUsers(data);
+            } catch (error) {
+                console.error("Error fetching users from server:", error);
+            }
+        };
+        fetchUsers();
+    }, []);
+    
+    const [currentDate, setCurrentDate] = useState(new Date());
+    
     const handlePrevMonth = () => { 
         setCurrentDate(prevDate => {
             const newDate = new Date(prevDate);
@@ -33,16 +74,20 @@ export default function LeaveManagerDashboard() {
     };
 
     return (
-        <div className="wrap">
-            <h1>LeaveManager - Calendar</h1>
-             
-            <CalendarHeader 
-                currentDate={currentDate} 
-                onPrev={handlePrevMonth} 
-                onNext={handleNextMonth} 
-            /> 
+        <div className="dashboard-layout">
+            <aside className="upcoming-column">
+                <UpcomingEventsCard events={events} />
+            </aside>
 
-            <CalendarGrid currentDate={currentDate} /> 
+            <main className="calendar-column">
+                <CalendarCard
+                    currentDate={currentDate}
+                    handlePrevMonth={handlePrevMonth}
+                    handleNextMonth={handleNextMonth}
+                    events={events}
+                    users={users}
+                />
+            </main>
         </div>
     );
 }
