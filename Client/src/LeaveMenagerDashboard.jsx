@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { parseISO } from "date-fns";
 import CalendarCard from './CalendarCard/CalendarCard';
 import UpcomingEventsCard from './UpcomingEventsCard';
+import LegendCard from './LegendCard';
 import './index.css';
 
 export default function LeaveManagerDashboard() {
@@ -9,11 +10,10 @@ export default function LeaveManagerDashboard() {
     const [events, setEvents] = useState([]);
     const [users, setUsers] = useState([]);
 
-
     useEffect(() => {
         const fetchEvents = async () => {
             try {
-                const response = await fetch("http://localhost:8080/api/events");
+                const response = await fetch("http://localhost:8080/api/events", {credentials: "include"});
 
                 if (!response.ok) {
                     throw new Error(`HTTP error! status in events fetch: ${response.status}`);
@@ -39,7 +39,7 @@ export default function LeaveManagerDashboard() {
     useEffect(() => {
         const fetchUsers = async () => {
             try {
-                const response = await fetch("http://localhost:8080/api/users");
+                const response = await fetch("http://localhost:8080/api/users", {credentials: "include"});
 
                 if (!response.ok) {
                     throw new Error(`HTTP error! status in user fetch: ${response.status}`);
@@ -77,6 +77,8 @@ export default function LeaveManagerDashboard() {
         <div className="dashboard-layout">
             <aside className="upcoming-column">
                 <UpcomingEventsCard events={events} />
+                <br></br>
+                <LegendCard users={users}/>
             </aside>
 
             <main className="calendar-column">

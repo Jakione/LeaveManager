@@ -25,6 +25,5 @@ export default function UpcomingEventsCard({ events }){
     
 
 
-    //TODO fare il filtraggio e mostrare solo eventi per i successivi giorni
-    //     dividere la barra laterare e mostrare la legenda
+    //TODO dividere la barra laterare e mostrare la legenda
 }
