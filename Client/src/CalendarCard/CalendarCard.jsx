@@ -6,7 +6,7 @@ export default function CalendarCard({ currentDate, handlePrevMonth, handleNextM
     
     return (
             <div className="wrap">
-                <h1>LeaveManager - Calendar</h1>
+                <h1>Calendario</h1>
                  
                 <CalendarHeader 
                     currentDate={currentDate} 

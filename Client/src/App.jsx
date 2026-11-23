@@ -1,6 +1,7 @@
 import Header from './Header.jsx'
+import Footer from './Footer.jsx'
 import LoginPage from './LoginPage.jsx'
-import LeaveManagerDashboard from './LeaveMenagerDashboard.jsx'
+import LeaveManagerDashboard from './LeaveManagerDashboard.jsx'
 import { useState, useEffect } from 'react'
 
 export default function App() {
@@ -36,6 +37,19 @@ export default function App() {
       fetchCurrentUser();
   }, []);
 
+  const handleLogout = async () => {
+      try {
+          await fetch("http://localhost:8080/api/logout", {
+              method: "POST",
+              credentials: "include",
+          });
+      } catch (error) {
+          console.error("Error logging out:", error);
+      } finally {
+          setCurrentUser(null);
+      }
+  };
+
   if (isAuthLoading) {
       return (
           <main className="login-page">
@@ -50,8 +64,9 @@ export default function App() {
 
   return (
       <>
-          <Header name={currentUser.name} />
+          <Header name={currentUser.name} onLogout={handleLogout} />
           <LeaveManagerDashboard />
+          <Footer />
       </>
   );
 }

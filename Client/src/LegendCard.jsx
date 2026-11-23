@@ -5,7 +5,7 @@ const DEFAULT_USER_COLOR = "#9b4d96";
 export default function LegendCard({ users }) {
     return (
         <div className="wrap legend-card">
-            <h3>Legend</h3>
+            <h3>Legenda</h3>
 
             <div className="legend-list" role="list">
                 {users.length === 0 ? (

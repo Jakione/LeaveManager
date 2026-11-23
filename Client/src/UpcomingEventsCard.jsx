@@ -10,7 +10,7 @@ export default function UpcomingEventsCard({ events }){
 
     return (
         <div className="wrap">
-            <h3>Upcoming Events</h3>
+            <h3>Eventi in arrivo</h3>
                 <ul>
                     { filtredEvents
                     .map((event) => (
@@ -22,8 +22,4 @@ export default function UpcomingEventsCard({ events }){
                 </ul>
                 
         </div>);
-    
-
-
-    //TODO dividere la barra laterare e mostrare la legenda
 }
