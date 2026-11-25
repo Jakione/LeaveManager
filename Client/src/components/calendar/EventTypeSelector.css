@@ -1,0 +1,84 @@
+.event-type-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.event-type-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.event-type-toggle {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.event-type-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.event-type-option:hover:not(:disabled):not(.is-active) {
+  background-color: var(--bg-hover);
+  color: var(--text-main);
+}
+
+.event-type-option.is-active {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--text-main);
+}
+
+.event-type-option:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.event-type-swatch {
+  width: 16px;
+  height: 11px;
+  border-radius: 4px;
+  background-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.event-type-swatch.swatch-ferie {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.event-type-swatch.swatch-permesso {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.3) 0px,
+    rgba(255, 255, 255, 0.3) 3px,
+    rgba(0, 0, 0, 0.2) 3px,
+    rgba(0, 0, 0, 0.2) 6px
+  );
+  border: 1px dashed rgba(255, 255, 255, 0.55);
+}
+
+.event-type-swatch.swatch-malattia {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+  background-size: 5px 5px;
+  border: 1px solid rgba(248, 113, 113, 0.75);
+  box-shadow: inset 3px 0 0 #ef4444;
+}

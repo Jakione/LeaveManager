@@ -1,11 +1,9 @@
-/* Wrapper dell'AccountBadge + dropdown */
 .account-menu {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
 }
 
-/* Bollino pillola con avatar utente + icona sandwich (hamburger) */
 .account-trigger {
   display: inline-flex;
   align-items: center;
@@ -136,13 +134,13 @@
 }
 
 .account-dropdown-item.logout {
-  color: #fca5a5;
+  color: var(--danger-text);
 }
 
 .account-dropdown-item.logout:hover:not(:disabled) {
-  background-color: rgba(239, 68, 68, 0.14);
-  border-color: rgba(239, 68, 68, 0.35);
-  color: #fecaca;
+  background-color: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger-text-hover);
 }
 
 .account-dropdown-item:disabled {

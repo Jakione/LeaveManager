@@ -5,6 +5,8 @@ from user_color import get_default_color
 
 db = SQLAlchemy()
 
+VALID_EVENT_TYPES = ("ferie", "permesso", "malattia")
+
 
 class User(UserMixin, db.Model):
     __tablename__ = "users"
@@ -42,6 +44,9 @@ class Event(db.Model):
     title = db.Column(db.String(200), nullable=False)
     start_date = db.Column(db.Date, nullable=False)
     end_date = db.Column(db.Date, nullable=False)
+    event_type = db.Column(
+        db.String(20), nullable=False, default="ferie", server_default="ferie"
+    )
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
 
     user = db.relationship("User", back_populates="events")
@@ -54,4 +59,5 @@ class Event(db.Model):
             "user": self.user.name,
             "startDate": self.start_date.isoformat(),
             "endDate": self.end_date.isoformat(),
+            "eventType": self.event_type or "ferie",
         }

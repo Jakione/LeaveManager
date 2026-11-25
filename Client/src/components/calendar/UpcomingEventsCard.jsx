@@ -1,23 +1,17 @@
 import { addDays, isBefore } from "date-fns";
 import "./UpcomingEventsCard.css";
 
-const DEFAULT_USER_COLOR = "#9b4d96";
-
-export default function UpcomingEventsCard({ events, users = [] }) {
+export default function UpcomingEventsCard({ events, getUserColor }) {
     const dayWidith = 7;
     const nextWeek = addDays(new Date(), dayWidith);
     const filtredEvents = events.filter((event) => isBefore(event.startDate, nextWeek));
 
-    const userColorMap = new Map(
-        users.map((user) => [user.userId, user.color ?? DEFAULT_USER_COLOR])
-    );
-
     return (
-        <div className="wrap">
+        <div className="wrap upcoming-events-card">
             <h3>Eventi in arrivo</h3>
             <ul>
                 {filtredEvents.map((event) => {
-                    const userColor = userColorMap.get(event.userId) ?? DEFAULT_USER_COLOR;
+                    const userColor = getUserColor?.(event.userId);
 
                     return (
                         <li key={event.id} style={{ "--user-color": userColor }}>

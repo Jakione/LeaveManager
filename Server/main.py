@@ -11,7 +11,7 @@ from flask_login import (
     logout_user,
 )
 from sqlalchemy.exc import IntegrityError
-from models import db, User, Event
+from models import db, User, Event, VALID_EVENT_TYPES
 from user_color import FALLBACK_COLOR, HEX_COLOR_RE, get_default_color
 
 
@@ -56,10 +56,22 @@ def parse_event_payload(data):
     if end_date < start_date:
         return None, "endDate cannot be earlier than startDate"
 
+    raw_event_type = data.get("eventType")
+    if raw_event_type is None or raw_event_type == "":
+        event_type = "ferie"
+    elif isinstance(raw_event_type, str):
+        event_type = raw_event_type.strip().lower()
+    else:
+        return None, "eventType must be 'ferie', 'permesso', or 'malattia'"
+
+    if event_type not in VALID_EVENT_TYPES:
+        return None, "eventType must be 'ferie', 'permesso', or 'malattia'"
+
     return {
         "title": title,
         "start_date": start_date,
         "end_date": end_date,
+        "event_type": event_type,
     }, None
 
 
@@ -82,6 +94,7 @@ def create_event():
         title=payload["title"],
         start_date=payload["start_date"],
         end_date=payload["end_date"],
+        event_type=payload["event_type"],
         user_id=current_user.id,
     )
 
@@ -109,6 +122,7 @@ def update_event(event_id):
     event.title = payload["title"]
     event.start_date = payload["start_date"]
     event.end_date = payload["end_date"]
+    event.event_type = payload["event_type"]
     db.session.commit()
 
     return jsonify(event.to_dict()), 200

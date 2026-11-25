@@ -1,23 +1,18 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { addDays, format, subDays } from 'date-fns';
 import { createCalendar, destroyCalendar, DayGrid, Interaction } from '@event-calendar/core';
 import '@event-calendar/core/index.css';
+import {
+    buildUpdatedEventPayload,
+    formatEventTooltip,
+    toCalendarEvent,
+    toInclusiveEndDate,
+} from '../../utils/calendarUtils';
 import './CalendarCard.css';
-
-const DEFAULT_USER_COLOR = '#9b4d96';
-
-function toInclusiveEndDate(start, exclusiveEnd) {
-    if (!exclusiveEnd) {
-        return start;
-    }
-    const candidate = subDays(exclusiveEnd, 1);
-    return candidate < start ? start : candidate;
-}
 
 export default function CalendarCard({
     events,
-    users,
     currentUserId = null,
+    getUserColor,
     onEventClick,
     onDateSelect,
     onEventChange,
@@ -30,37 +25,10 @@ export default function CalendarCard({
         callbacksRef.current = { onEventClick, onDateSelect, onEventChange };
     }, [onEventClick, onDateSelect, onEventChange]);
 
-    const calendarEvents = useMemo(() => {
-        const userColorMap = new Map(
-            users.map((user) => [user.userId, user.color ?? DEFAULT_USER_COLOR])
-        );
-
-        return events.map((event) => {
-            const backgroundColor = userColorMap.get(event.userId) ?? DEFAULT_USER_COLOR;
-            const inclusiveEnd = event.endDate ?? event.startDate;
-            const isOwner = currentUserId != null && event.userId === currentUserId;
-
-            return {
-                id: String(event.id),
-                title: event.title,
-                start: event.startDate,
-                // EventCalendar treats all-day `end` as exclusive (midnight of the next day),
-                // while the backend stores inclusive start_date / end_date values.
-                end: addDays(inclusiveEnd, 1),
-                allDay: true,
-                editable: isOwner,
-                startEditable: isOwner,
-                durationEditable: isOwner,
-                backgroundColor,
-                textColor: '#ffffff',
-                extendedProps: {
-                    user: event.user,
-                    userId: event.userId,
-                    rawEvent: event,
-                },
-            };
-        });
-    }, [events, users, currentUserId]);
+    const calendarEvents = useMemo(
+        () => events.map((event) => toCalendarEvent(event, { currentUserId, getUserColor })),
+        [events, currentUserId, getUserColor]
+    );
 
     useEffect(() => {
         if (!calendarContainerRef.current) {
@@ -73,13 +41,7 @@ export default function CalendarCard({
                 return;
             }
 
-            const rawEvent = info.event.extendedProps?.rawEvent;
-            const inclusiveEnd = toInclusiveEndDate(info.event.start, info.event.end);
-            const payload = {
-                title: rawEvent?.title ?? info.event.title,
-                startDate: format(info.event.start, 'yyyy-MM-dd'),
-                endDate: format(inclusiveEnd, 'yyyy-MM-dd'),
-            };
+            const payload = buildUpdatedEventPayload(info.event);
 
             try {
                 await handler(Number(info.event.id), payload);
@@ -118,8 +80,7 @@ export default function CalendarCard({
             moreLinkContent: ({ num }) => `+${num} altri`,
             events: [],
             eventDidMount: ({ el, event }) => {
-                const userName = event.extendedProps?.user;
-                el.title = userName ? `${userName} — ${event.title}` : event.title;
+                el.title = formatEventTooltip(event);
             },
             eventClick: (info) => {
                 const rawEvent = info.event.extendedProps?.rawEvent;

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { login } from "../services/api";
+import ErrorBanner from "../components/ui/ErrorBanner";
 import "./LoginPage.css";
 
 export default function LoginPage({ onLoginSuccess }) {
@@ -14,46 +16,35 @@ export default function LoginPage({ onLoginSuccess }) {
         setIsSubmitting(true);
 
         try {
-            const response = await fetch("http://localhost:8080/api/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                credentials: "include",
-                body: JSON.stringify({
-                    email: email.trim(),
-                    password,
-                    remember,
-                }),
+            const user = await login({
+                email: email.trim(),
+                password,
+                remember,
             });
-
-            const data = await response.json().catch(() => ({}));
-
-            if (!response.ok) {
-                setError(data.error || "Login failed. Please try again.");
-                return;
-            }
-
-            onLoginSuccess?.(data.user);
+            onLoginSuccess?.(user);
         } catch (err) {
             console.error("Error during login:", err);
-            setError("Unable to reach the server. Please try again.");
+            setError(
+                err.status
+                    ? err.message
+                    : "Unable to reach the server. Please try again."
+            );
         } finally {
             setIsSubmitting(false);
         }
     };
 
     return (
-        <main className="login-page">
+        <main className="centered-page">
             <section className="wrap login-card">
                 <div className="login-header">
-                    <span className="login-brand">LeaveManager</span>
+                    <span className="badge">LeaveManager</span>
                     <h1>Sign in</h1>
                     <p>Enter your credentials to access the calendar.</p>
                 </div>
 
                 <form className="login-form" onSubmit={handleSubmit}>
-                    <div className="login-field">
+                    <div className="form-field">
                         <label htmlFor="login-email">Email</label>
                         <input
                             id="login-email"
@@ -68,7 +59,7 @@ export default function LoginPage({ onLoginSuccess }) {
                         />
                     </div>
 
-                    <div className="login-field">
+                    <div className="form-field">
                         <label htmlFor="login-password">Password</label>
                         <input
                             id="login-password"
@@ -93,11 +84,7 @@ export default function LoginPage({ onLoginSuccess }) {
                         <span>Remember me</span>
                     </label>
 
-                    {error && (
-                        <p className="login-error" role="alert">
-                            {error}
-                        </p>
-                    )}
+                    <ErrorBanner message={error} />
 
                     <button
                         type="submit"

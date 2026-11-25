@@ -1,12 +1,11 @@
 import { useMemo } from "react";
 import "./LegendCard.css";
 
-const DEFAULT_USER_COLOR = "#9b4d96";
-
 export default function LegendCard({
     users,
     currentUserId = null,
     hiddenUserIds = new Set(),
+    getUserColor,
     onToggleUser,
 }) {
     const sortedUsers = useMemo(() => {
@@ -28,7 +27,7 @@ export default function LegendCard({
                     <span>No users available</span>
                 ) : (
                     sortedUsers.map((user) => {
-                        const userColor = user.color ?? DEFAULT_USER_COLOR;
+                        const userColor = getUserColor ? getUserColor(user.userId) : user.color;
                         const isVisible = !hiddenUserIds.has(user.userId);
                         const isCurrentUser =
                             currentUserId != null && user.userId === currentUserId;
@@ -50,7 +49,7 @@ export default function LegendCard({
                                 <span className="legend-name">
                                     {user.name}
                                     {isCurrentUser && (
-                                        <span className="legend-you-tag">Tu</span>
+                                        <span className="badge legend-you-tag">Tu</span>
                                     )}
                                 </span>
                             </label>

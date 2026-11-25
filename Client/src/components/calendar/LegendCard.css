@@ -110,14 +110,8 @@
 }
 
 .legend-card .legend-you-tag {
+  align-self: center;
   font-size: 0.68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ev-wfh-fg);
-  background-color: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  border-radius: 999px;
   padding: 1px 6px;
   text-decoration: none;
   flex-shrink: 0;

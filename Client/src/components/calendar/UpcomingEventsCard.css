@@ -1,0 +1,38 @@
+.upcoming-events-card.wrap {
+  padding: 20px;
+  gap: 14px;
+}
+
+.upcoming-events-card h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.upcoming-events-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.upcoming-events-card li {
+  background-color: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--user-color, var(--accent));
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.upcoming-events-card li p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}

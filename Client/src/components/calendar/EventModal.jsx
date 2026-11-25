@@ -1,16 +1,11 @@
 import { useEffect, useState } from 'react';
-import { format } from 'date-fns';
+import {
+    getValidEventType,
+    toInputDate,
+} from '../../utils/calendarUtils';
+import EventTypeSelector from './EventTypeSelector';
+import ErrorBanner from '../ui/ErrorBanner';
 import './EventModal.css';
-
-function toInputDate(value) {
-    if (value instanceof Date && !Number.isNaN(value.getTime())) {
-        return format(value, 'yyyy-MM-dd');
-    }
-    if (typeof value === 'string' && value.trim()) {
-        return value.slice(0, 10);
-    }
-    return format(new Date(), 'yyyy-MM-dd');
-}
 
 export default function EventModal({
     mode = 'create',
@@ -26,6 +21,9 @@ export default function EventModal({
     const isReadOnly = isEditMode && !canEdit;
 
     const [title, setTitle] = useState(isEditMode ? initialEvent.title ?? '' : '');
+    const [eventType, setEventType] = useState(
+        isEditMode ? getValidEventType(initialEvent.eventType) : 'ferie'
+    );
     const [startDate, setStartDate] = useState(() =>
         toInputDate(isEditMode ? initialEvent.startDate : initialStartDate)
     );
@@ -97,6 +95,7 @@ export default function EventModal({
                 title: trimmedTitle,
                 startDate,
                 endDate,
+                eventType,
             });
         } catch (err) {
             setError(err?.message || "Errore durante il salvataggio dell'evento.");
@@ -147,7 +146,7 @@ export default function EventModal({
             >
                 <div className="event-modal-header">
                     <div className="event-modal-heading">
-                        <span className="event-modal-badge">{badgeLabel}</span>
+                        <span className="badge">{badgeLabel}</span>
                         <h2 id="event-modal-title">{headingText}</h2>
                         {isEditMode && initialEvent.user && (
                             <p className="event-modal-meta">
@@ -174,7 +173,16 @@ export default function EventModal({
                 )}
 
                 <form className="event-modal-form" onSubmit={handleSubmit} noValidate>
-                    <div className="event-modal-field">
+                    <EventTypeSelector
+                        value={eventType}
+                        onChange={(nextType) => {
+                            setEventType(nextType);
+                            if (error) setError('');
+                        }}
+                        disabled={isReadOnly || isBusy}
+                    />
+
+                    <div className="form-field">
                         <label htmlFor="event-title">Titolo</label>
                         <input
                             id="event-title"
@@ -193,7 +201,7 @@ export default function EventModal({
                     </div>
 
                     <div className="event-modal-dates">
-                        <div className="event-modal-field">
+                        <div className="form-field">
                             <label htmlFor="event-start-date">Data inizio</label>
                             <input
                                 id="event-start-date"
@@ -205,7 +213,7 @@ export default function EventModal({
                             />
                         </div>
 
-                        <div className="event-modal-field">
+                        <div className="form-field">
                             <label htmlFor="event-end-date">Data fine</label>
                             <input
                                 id="event-end-date"
@@ -222,11 +230,7 @@ export default function EventModal({
                         </div>
                     </div>
 
-                    {error && (
-                        <p className="event-modal-error" role="alert">
-                            {error}
-                        </p>
-                    )}
+                    <ErrorBanner message={error} />
 
                     <div className="event-modal-actions">
                         {isEditMode && !isReadOnly && onDelete ? (

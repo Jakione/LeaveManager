@@ -1,20 +1,19 @@
-import { useState, useEffect, useMemo } from 'react';
-import { parseISO } from "date-fns";
-import CalendarCard from './CalendarCard';
-import UpcomingEventsCard from './UpcomingEventsCard';
-import LegendCard from './LegendCard';
-import EventModal from './EventModal';
-import './index.css';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import CalendarCard from '../components/calendar/CalendarCard';
+import UpcomingEventsCard from '../components/calendar/UpcomingEventsCard';
+import LegendCard from '../components/calendar/LegendCard';
+import EventModal from '../components/calendar/EventModal';
+import ErrorBanner from '../components/ui/ErrorBanner';
+import {
+    getEvents,
+    createEvent,
+    updateEvent,
+    deleteEvent,
+    getUsers,
+} from '../services/api';
+import './LeaveManagerDashboard.css';
 
-const API_BASE_URL = "http://localhost:8080";
-
-function parseServerEvent(item) {
-    return {
-        ...item,
-        startDate: parseISO(item.startDate),
-        endDate: parseISO(item.endDate),
-    };
-}
+const DEFAULT_USER_COLOR = '#9b4d96';
 
 export default function LeaveManagerDashboard({ currentUser }) {
     const [events, setEvents] = useState([]);
@@ -24,42 +23,24 @@ export default function LeaveManagerDashboard({ currentUser }) {
     const [actionError, setActionError] = useState('');
 
     useEffect(() => {
-        const fetchEvents = async () => {
-            try {
-                const response = await fetch(`${API_BASE_URL}/api/events`, { credentials: "include" });
+        getEvents()
+            .then(setEvents)
+            .catch((error) => console.error("Error fetching events from server:", error));
 
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status in events fetch: ${response.status}`);
-                }
-
-                const data = await response.json();
-                setEvents(data.map(parseServerEvent));
-            } catch (error) {
-                console.error("Error fetching events from server:", error);
-            }
-        };
-
-        fetchEvents();
+        getUsers()
+            .then(setUsers)
+            .catch((error) => console.error("Error fetching users from server:", error));
     }, []);
 
-    useEffect(() => {
-        const fetchUsers = async () => {
-            try {
-                const response = await fetch(`${API_BASE_URL}/api/users`, { credentials: "include" });
+    const userColorMap = useMemo(
+        () => new Map(users.map((user) => [user.userId, user.color ?? DEFAULT_USER_COLOR])),
+        [users]
+    );
 
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status in user fetch: ${response.status}`);
-                }
-
-                const data = await response.json();
-                setUsers(data);
-            } catch (error) {
-                console.error("Error fetching users from server:", error);
-            }
-        };
-
-        fetchUsers();
-    }, []);
+    const getUserColor = useCallback(
+        (userId) => userColorMap.get(userId) ?? DEFAULT_USER_COLOR,
+        [userColorMap]
+    );
 
     const openCreateModal = (startDate = new Date(), endDate = startDate) => {
         setActionError('');
@@ -76,37 +57,13 @@ export default function LeaveManagerDashboard({ currentUser }) {
     };
 
     const handleCreateEvent = async (payload) => {
-        const response = await fetch(`${API_BASE_URL}/api/events`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify(payload),
-        });
-
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) {
-            throw new Error(data.error || `Errore creazione evento (${response.status})`);
-        }
-
-        const createdEvent = parseServerEvent(data);
+        const createdEvent = await createEvent(payload);
         setEvents((prevEvents) => [...prevEvents, createdEvent]);
         return createdEvent;
     };
 
     const handleUpdateEvent = async (eventId, payload) => {
-        const response = await fetch(`${API_BASE_URL}/api/events/${eventId}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify(payload),
-        });
-
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) {
-            throw new Error(data.error || `Errore modifica evento (${response.status})`);
-        }
-
-        const updatedEvent = parseServerEvent(data);
+        const updatedEvent = await updateEvent(eventId, payload);
         setEvents((prevEvents) =>
             prevEvents.map((event) => (event.id === updatedEvent.id ? updatedEvent : event))
         );
@@ -114,16 +71,7 @@ export default function LeaveManagerDashboard({ currentUser }) {
     };
 
     const handleDeleteEvent = async (eventId) => {
-        const response = await fetch(`${API_BASE_URL}/api/events/${eventId}`, {
-            method: "DELETE",
-            credentials: "include",
-        });
-
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) {
-            throw new Error(data.error || `Errore eliminazione evento (${response.status})`);
-        }
-
+        await deleteEvent(eventId);
         setEvents((prevEvents) => prevEvents.filter((event) => event.id !== eventId));
     };
 
@@ -178,51 +126,34 @@ export default function LeaveManagerDashboard({ currentUser }) {
             <aside className="upcoming-column">
                 <button
                     type="button"
-                    className="b primary"
-                    style={{ width: '100%', marginBottom: '16px', padding: '11px 16px' }}
+                    className="b primary new-event-btn"
                     onClick={() => openCreateModal()}
                 >
                     + Nuovo evento
                 </button>
-                <UpcomingEventsCard events={visibleCalendarEvents} users={users} />
-                <br />
+                <UpcomingEventsCard
+                    events={visibleCalendarEvents}
+                    getUserColor={getUserColor}
+                />
                 <LegendCard
                     users={users}
                     currentUserId={currentUser?.userId ?? null}
                     hiddenUserIds={hiddenUserIds}
+                    getUserColor={getUserColor}
                     onToggleUser={handleToggleUserVisibility}
                 />
             </aside>
 
             <main className="calendar-column">
-                {actionError && (
-                    <div
-                        className="event-modal-error"
-                        role="alert"
-                        style={{
-                            marginBottom: '12px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '12px',
-                        }}
-                    >
-                        <span>{actionError}</span>
-                        <button
-                            type="button"
-                            className="b"
-                            style={{ padding: '4px 10px', fontSize: '0.8rem' }}
-                            onClick={() => setActionError('')}
-                        >
-                            Chiudi
-                        </button>
-                    </div>
-                )}
+                <ErrorBanner
+                    message={actionError}
+                    onDismiss={() => setActionError('')}
+                />
 
                 <CalendarCard
                     events={visibleCalendarEvents}
-                    users={users}
                     currentUserId={currentUser?.userId ?? null}
+                    getUserColor={getUserColor}
                     onEventClick={openEditModal}
                     onDateSelect={openCreateModal}
                     onEventChange={handleCalendarEventChange}

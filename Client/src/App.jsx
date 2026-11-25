@@ -1,7 +1,7 @@
-import Header from './Header.jsx'
-import Footer from './Footer.jsx'
-import LoginPage from './LoginPage.jsx'
-import LeaveManagerDashboard from './LeaveManagerDashboard.jsx'
+import Header from './components/layout/Header.jsx'
+import Footer from './components/layout/Footer.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import LeaveManagerDashboard from './pages/LeaveManagerDashboard.jsx'
 import { useState, useEffect } from 'react'
 
 export default function App() {
@@ -52,8 +52,8 @@ export default function App() {
 
   if (isAuthLoading) {
       return (
-          <main className="login-page">
-              <p style={{ color: "var(--text-muted)" }}>Checking session...</p>
+          <main className="centered-page">
+              <p className="status-message">Checking session...</p>
           </main>
       );
   }
