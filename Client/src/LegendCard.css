@@ -28,7 +28,9 @@
   background-color: var(--bg-hover);
   border: 1px solid var(--border-color);
   border-radius: 10px;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.14s ease, opacity 0.15s ease;
 }
 
 .legend-card .legend-item:hover {
@@ -37,20 +39,88 @@
   transform: translateY(-1px);
 }
 
-.legend-card .legend-swatch {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
+.legend-card .legend-item.is-current {
+  border-color: var(--accent-border);
+}
+
+.legend-card .legend-item.is-hidden {
+  opacity: 0.55;
+}
+
+.legend-card .legend-item.is-hidden:hover {
+  opacity: 0.85;
+}
+
+/* Colored square checkbox toggle */
+.legend-card .legend-toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
   flex-shrink: 0;
+  border-radius: 5px;
+  border: 2px solid var(--user-color, var(--accent));
+  background-color: transparent;
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.legend-card .legend-toggle::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  transform: rotate(-45deg) translate(0.5px, -0.5px) scale(0);
+  transition: transform 0.14s ease;
+}
+
+.legend-card .legend-toggle:checked {
+  background-color: var(--user-color, var(--accent));
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
-.legend-card .legend-item span:last-child {
+.legend-card .legend-toggle:checked::after {
+  transform: rotate(-45deg) translate(0.5px, -0.5px) scale(1);
+}
+
+.legend-card .legend-toggle:focus-visible {
+  outline: 2px solid var(--accent-hover);
+  outline-offset: 2px;
+}
+
+.legend-card .legend-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   font-weight: 500;
   color: var(--text-main);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.legend-card .legend-item.is-hidden .legend-name {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.legend-card .legend-you-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ev-wfh-fg);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 1px 6px;
+  text-decoration: none;
+  flex-shrink: 0;
 }
 
 .legend-card .legend-list > span {

@@ -1,32 +1,59 @@
+import { useMemo } from "react";
 import "./LegendCard.css";
 
 const DEFAULT_USER_COLOR = "#9b4d96";
 
-export default function LegendCard({ users }) {
+export default function LegendCard({
+    users,
+    currentUserId = null,
+    hiddenUserIds = new Set(),
+    onToggleUser,
+}) {
+    const sortedUsers = useMemo(() => {
+        return [...users].sort((a, b) => {
+            if (currentUserId != null) {
+                if (a.userId === currentUserId) return -1;
+                if (b.userId === currentUserId) return 1;
+            }
+            return a.name.localeCompare(b.name, "it", { sensitivity: "base" });
+        });
+    }, [users, currentUserId]);
+
     return (
         <div className="wrap legend-card">
             <h3>Legenda</h3>
 
             <div className="legend-list" role="list">
-                {users.length === 0 ? (
+                {sortedUsers.length === 0 ? (
                     <span>No users available</span>
                 ) : (
-                    users.map((user) => {
+                    sortedUsers.map((user) => {
                         const userColor = user.color ?? DEFAULT_USER_COLOR;
+                        const isVisible = !hiddenUserIds.has(user.userId);
+                        const isCurrentUser =
+                            currentUserId != null && user.userId === currentUserId;
 
                         return (
-                            <div
+                            <label
                                 key={user.userId}
-                                className="legend-item"
+                                className={`legend-item ${isVisible ? "" : "is-hidden"} ${isCurrentUser ? "is-current" : ""}`}
                                 role="listitem"
+                                style={{ "--user-color": userColor }}
                             >
-                                <span
-                                    className="legend-swatch"
-                                    style={{ backgroundColor: userColor }}
-                                    aria-hidden="true"
+                                <input
+                                    type="checkbox"
+                                    className="legend-toggle"
+                                    checked={isVisible}
+                                    onChange={() => onToggleUser?.(user.userId)}
+                                    aria-label={`${isVisible ? "Nascondi" : "Mostra"} eventi di ${user.name}`}
                                 />
-                                <span>{user.name}</span>
-                            </div>
+                                <span className="legend-name">
+                                    {user.name}
+                                    {isCurrentUser && (
+                                        <span className="legend-you-tag">Tu</span>
+                                    )}
+                                </span>
+                            </label>
                         );
                     })
                 )}

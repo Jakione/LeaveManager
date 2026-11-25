@@ -1,4 +1,5 @@
 import os
+from datetime import date
 from flask import Flask, jsonify, request, session
 from flask_cors import CORS
 from flask_migrate import Migrate
@@ -30,11 +31,103 @@ db.init_app(app)
 migrate = Migrate(app, db)
 
 
+def parse_event_payload(data):
+    if not isinstance(data, dict):
+        return None, "Invalid JSON payload"
+
+    raw_title = data.get("title")
+    title = raw_title.strip() if isinstance(raw_title, str) else ""
+    if not title:
+        return None, "Title is required"
+    if len(title) > 200:
+        return None, "Title must be 200 characters or fewer"
+
+    raw_start = data.get("startDate")
+    raw_end = data.get("endDate")
+    if not isinstance(raw_start, str) or not isinstance(raw_end, str):
+        return None, "startDate and endDate must be ISO date strings (YYYY-MM-DD)"
+
+    try:
+        start_date = date.fromisoformat(raw_start.strip())
+        end_date = date.fromisoformat(raw_end.strip())
+    except ValueError:
+        return None, "startDate and endDate must be valid ISO dates (YYYY-MM-DD)"
+
+    if end_date < start_date:
+        return None, "endDate cannot be earlier than startDate"
+
+    return {
+        "title": title,
+        "start_date": start_date,
+        "end_date": end_date,
+    }, None
+
+
 @app.route("/api/events", methods=["GET"])
 @login_required
 def events():
     all_events = db.session.scalars(db.select(Event)).all()
     return jsonify([event.to_dict() for event in all_events])
+
+
+@app.route("/api/events", methods=["POST"])
+@login_required
+def create_event():
+    data = request.get_json(silent=True) or {}
+    payload, error = parse_event_payload(data)
+    if error:
+        return jsonify({"error": error}), 400
+
+    new_event = Event(
+        title=payload["title"],
+        start_date=payload["start_date"],
+        end_date=payload["end_date"],
+        user_id=current_user.id,
+    )
+
+    db.session.add(new_event)
+    db.session.commit()
+
+    return jsonify(new_event.to_dict()), 201
+
+
+@app.route("/api/events/<int:event_id>", methods=["PUT"])
+@login_required
+def update_event(event_id):
+    event = db.session.get(Event, event_id)
+    if not event:
+        return jsonify({"error": "Event not found"}), 404
+
+    if event.user_id != current_user.id:
+        return jsonify({"error": "You can only edit your own events"}), 403
+
+    data = request.get_json(silent=True) or {}
+    payload, error = parse_event_payload(data)
+    if error:
+        return jsonify({"error": error}), 400
+
+    event.title = payload["title"]
+    event.start_date = payload["start_date"]
+    event.end_date = payload["end_date"]
+    db.session.commit()
+
+    return jsonify(event.to_dict()), 200
+
+
+@app.route("/api/events/<int:event_id>", methods=["DELETE"])
+@login_required
+def delete_event(event_id):
+    event = db.session.get(Event, event_id)
+    if not event:
+        return jsonify({"error": "Event not found"}), 404
+
+    if event.user_id != current_user.id:
+        return jsonify({"error": "You can only delete your own events"}), 403
+
+    db.session.delete(event)
+    db.session.commit()
+
+    return jsonify({"message": "Event deleted successfully", "id": event_id}), 200
 
 
 @app.route("/api/users", methods=["GET"])
@@ -156,7 +249,6 @@ def me():
         ),
         200,
     )
-
 
 
 @login_manager.user_loader

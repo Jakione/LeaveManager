@@ -65,7 +65,7 @@ export default function App() {
   return (
       <>
           <Header name={currentUser.name} onLogout={handleLogout} />
-          <LeaveManagerDashboard />
+          <LeaveManagerDashboard currentUser={currentUser} />
           <Footer />
       </>
   );

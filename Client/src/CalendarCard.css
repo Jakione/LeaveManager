@@ -1,0 +1,294 @@
+/* EventCalendar theme overrides aligned with LeaveManager dark palette */
+.calendar-card {
+  gap: 16px;
+}
+
+.calendar-host.ec-dark .ec {
+  color-scheme: dark;
+  font-family: inherit;
+
+  /* Base palette mapped to app design tokens */
+  --ec-color-400: #525660;
+  --ec-color-300: var(--border-color);
+  --ec-color-200: var(--bg-hover);
+  --ec-color-100: var(--cell-in);
+  --ec-color-50: var(--cell-out);
+
+  --ec-bg-color: var(--cell-in);
+  --ec-text-color: var(--text-main);
+  --ec-border-color: var(--border-color);
+
+  /* Toolbar buttons */
+  --ec-button-bg-color: var(--bg-hover);
+  --ec-button-border-color: var(--border-color);
+  --ec-button-text-color: var(--text-main);
+  --ec-button-active-bg-color: var(--accent);
+  --ec-button-active-border-color: var(--accent);
+  --ec-button-active-text-color: #ffffff;
+
+  /* Day states */
+  --ec-today-bg-color: rgba(155, 77, 150, 0.08);
+  --ec-highlight-color: var(--accent-soft);
+
+  /* Events & popover */
+  --ec-event-bg-color: var(--accent);
+  --ec-event-text-color: #ffffff;
+  --ec-event-col-gap: 4px;
+  --ec-popup-bg-color: var(--bg-card);
+}
+
+/* Toolbar layout & title badge */
+.calendar-host .ec-toolbar {
+  margin-block-end: 14px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.calendar-host .ec-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-main);
+  text-transform: capitalize;
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  padding: 6px 14px;
+  border-radius: 9px;
+  line-height: 1.3;
+}
+
+/* Toolbar buttons matching button.b */
+.calendar-host .ec-button {
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 7px 13px;
+  border-radius: 10px;
+  line-height: 1.3;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+}
+
+.calendar-host .ec-button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.calendar-host .ec-button-group .ec-button:first-child {
+  border-start-start-radius: 10px;
+  border-end-start-radius: 10px;
+}
+
+.calendar-host .ec-button-group .ec-button:last-child {
+  border-start-end-radius: 10px;
+  border-end-end-radius: 10px;
+}
+
+/* Main calendar grid frame */
+.calendar-host .ec-main {
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: var(--bg-card);
+}
+
+/* Weekday column headers */
+.calendar-host .ec-header .ec-col-head {
+  padding: 11px 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: var(--bg-hover);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Day cells */
+.calendar-host .ec-day-grid .ec-day {
+  min-block-size: 112px;
+  padding-block-end: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.calendar-host .ec-day-grid .ec-day:hover {
+  background-color: var(--cell-in-hover);
+}
+
+/* Out-of-month cells with subtle striped contrast */
+.calendar-host .ec-day-grid .ec-day.ec-other-month {
+  background-color: var(--cell-out);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 8px,
+    rgba(255, 255, 255, 0.02) 8px,
+    rgba(255, 255, 255, 0.02) 16px
+  );
+}
+
+.calendar-host .ec-day-grid .ec-day.ec-other-month:hover {
+  background-color: var(--cell-out);
+}
+
+/* Day numbers */
+.calendar-host .ec-day-grid.ec-month-view .ec-day-head {
+  padding: 7px 8px 4px;
+}
+
+.calendar-host .ec-day-head time {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--dn-in);
+  line-height: 1;
+}
+
+.calendar-host .ec-day.ec-other-month .ec-day-head time {
+  color: var(--dn-out);
+  opacity: 0.75;
+}
+
+/* Today highlight */
+.calendar-host .ec-day.ec-today {
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+
+.calendar-host .ec-day.ec-today .ec-day-head time {
+  background-color: var(--accent);
+  color: #ffffff;
+  padding: 3px 7px;
+  border-radius: 999px;
+}
+
+/* Event pills */
+.calendar-host .ec-day-grid .ec-event {
+  margin-inline: 4px;
+  inline-size: calc(100% - 8px);
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+.calendar-host .ec-day-grid .ec-event.ec-draggable {
+  cursor: grab;
+}
+
+.calendar-host .ec-day-grid .ec-event.ec-draggable:active {
+  cursor: grabbing;
+}
+
+.calendar-host .ec-day-grid .ec-event.ec-preview {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+.calendar-host .ec-day-grid .ec-resizer {
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.calendar-host .ec-day-grid .ec-resizer:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.calendar-host .ec-day-grid .ec-event:hover {
+  filter: brightness(1.1);
+}
+
+.calendar-host .ec-day-grid .ec-event.ec-start-clipped {
+  margin-inline-start: 0;
+  inline-size: calc(100% - 4px);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-start-end-radius: 7px;
+  border-end-end-radius: 7px;
+}
+
+.calendar-host .ec-day-grid .ec-event.ec-end-clipped {
+  margin-inline-end: 0;
+  inline-size: calc(100% - 4px);
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-start-start-radius: 7px;
+  border-end-start-radius: 7px;
+}
+
+.calendar-host .ec-day-grid .ec-event.ec-start-clipped.ec-end-clipped {
+  margin-inline: 0;
+  inline-size: 100%;
+  border-radius: 0;
+}
+
+.calendar-host .ec-day-grid .ec-event-title {
+  min-block-size: auto;
+  font-weight: 500;
+}
+
+/* "+N altri" overflow link & popup */
+.calendar-host .ec-day-foot {
+  padding: 2px 8px 4px;
+  font-size: 0.75rem;
+}
+
+.calendar-host .ec-day-foot a {
+  color: var(--accent-hover);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.calendar-host .ec-day-foot a:hover {
+  text-decoration: underline;
+}
+
+.calendar-host .ec-popup {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 10px 12px 12px;
+}
+
+.calendar-host .ec-popup .ec-day-head {
+  padding: 0 0 8px;
+  margin-block-end: 6px;
+  border-block-end: 1px solid var(--border-color);
+  align-items: center;
+}
+
+.calendar-host .ec-popup .ec-day-head a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.calendar-host .ec-popup .ec-day-head a:hover {
+  color: var(--text-main);
+}
+
+.calendar-host .ec-popup .ec-event {
+  margin-inline: 0;
+  inline-size: 100%;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .calendar-host .ec-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .calendar-host .ec-toolbar > * {
+    justify-content: space-between;
+  }
+
+  .calendar-host .ec-day-grid .ec-day {
+    min-block-size: 78px;
+  }
+
+  .calendar-host .ec-day-grid .ec-event {
+    font-size: 0.68rem;
+    padding: 2px 5px;
+    margin-inline: 2px;
+    inline-size: calc(100% - 4px);
+  }
+}
