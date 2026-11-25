@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import defaultUserIcon from "../../assets/default_user_icon.svg";
 import "./AccountMenu.css";
 
-export default function AccountMenu({ name, onLogout }) {
+export default function AccountMenu({ name, onOpenSettings, onLogout }) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const menuRef = useRef(null);
@@ -30,6 +30,12 @@ export default function AccountMenu({ name, onLogout }) {
             document.removeEventListener("keydown", handleKeyDown);
         };
     }, [isMenuOpen]);
+
+    const handleSettingsClick = (event) => {
+        event.preventDefault();
+        setIsMenuOpen(false);
+        onOpenSettings?.();
+    };
 
     const handleLogoutClick = async () => {
         if (!onLogout || isLoggingOut) return;
@@ -69,6 +75,14 @@ export default function AccountMenu({ name, onLogout }) {
                         <span className="account-dropdown-label">Account</span>
                         <span className="account-dropdown-name">{name}</span>
                     </div>
+                    <a
+                        href="#settings"
+                        role="menuitem"
+                        className="account-dropdown-item"
+                        onClick={handleSettingsClick}
+                    >
+                        Settings
+                    </a>
                     <button
                         type="button"
                         role="menuitem"
