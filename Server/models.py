@@ -156,6 +156,11 @@ class Request(db.Model):
             "id": self.id,
             "userId": self.user_id,
             "user": self.user.name if self.user else None,
+            "userColor": (
+                self.user.color or get_default_color(self.user_id)
+                if self.user
+                else get_default_color(self.user_id)
+            ),
             "eventId": self.event_id,
             "requestType": self.request_type or "create",
             "title": self.title,

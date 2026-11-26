@@ -2,13 +2,13 @@
   flex: 1;
   width: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   padding: 16px 0;
 }
 
 .settings-card.wrap {
-  max-width: 520px;
+  max-width: 620px;
   padding: 32px 28px;
   gap: 22px;
 }
@@ -29,18 +29,267 @@
   color: var(--text-muted);
 }
 
-.settings-placeholder {
-  padding: 18px 16px;
-  border-radius: 12px;
-  border: 1px dashed var(--border-color);
+.settings-section {
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
   background-color: var(--bg-main);
-  color: var(--text-muted);
-  font-size: 0.9rem;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.settings-placeholder p {
+.settings-section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.settings-section-header h2 {
   margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.settings-section-desc {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* Riepilogo profilo */
+.profile-info-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.profile-info-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.profile-info-row dt {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.profile-info-row dd {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.profile-user-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.settings-role-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-color);
+}
+
+.settings-role-pill.is-responsabile {
+  color: var(--accent-text);
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.settings-role-pill.is-dipendente {
+  color: var(--text-muted);
+  background-color: var(--bg-card);
+  border-color: var(--border-color);
+}
+
+/* Toggle Switch */
+.settings-switch {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 999px;
+  background-color: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.settings-switch:hover:not(:disabled) {
+  border-color: var(--dn-in);
+}
+
+.settings-switch.is-on {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.settings-switch.is-on:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.settings-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.settings-switch:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.settings-switch-thumb {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #fff;
+  transition: transform 0.2s ease;
+}
+
+.settings-switch.is-on .settings-switch-thumb {
+  transform: translateX(22px);
+}
+
+.settings-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.settings-status-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.settings-status-badge.is-active {
+  color: #bbf7d0;
+  background-color: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.settings-status-badge.is-inactive {
+  color: var(--text-muted);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+.settings-status-hint {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+/* Lista ruoli utenti */
+.settings-muted-note {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.settings-users-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+.settings-user-ident {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-user-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-self-badge {
+  font-size: 0.68rem;
+  padding: 1px 7px;
+}
+
+.settings-role-select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color-scheme: dark;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.settings-role-select:hover:not(:disabled) {
+  border-color: var(--dn-in);
+}
+
+.settings-role-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.settings-role-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .settings-actions {
@@ -51,5 +300,14 @@
 @media (max-width: 768px) {
   .settings-card.wrap {
     padding: 24px 20px;
+  }
+
+  .settings-section {
+    padding: 16px;
+  }
+
+  .settings-user-row {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

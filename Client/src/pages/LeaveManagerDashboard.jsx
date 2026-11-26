@@ -9,18 +9,27 @@ import {
     createEvent,
     updateEvent,
     deleteEvent,
+    createRequest,
     getUsers,
 } from '../services/api';
 import './LeaveManagerDashboard.css';
 
 const DEFAULT_USER_COLOR = '#9b4d96';
 
-export default function LeaveManagerDashboard({ currentUser }) {
+export default function LeaveManagerDashboard({
+    currentUser,
+    isResponsabile = false,
+    requestsEnabled = true,
+    onRefreshPendingCount,
+    onNavigate,
+}) {
     const [events, setEvents] = useState([]);
     const [users, setUsers] = useState([]);
     const [hiddenUserIds, setHiddenUserIds] = useState(() => new Set());
     const [modalState, setModalState] = useState(null);
     const [actionError, setActionError] = useState('');
+    const [feedbackMessage, setFeedbackMessage] = useState('');
+    const usesRequestFlow = !isResponsabile && Boolean(requestsEnabled);
 
     useEffect(() => {
         getEvents()
@@ -77,6 +86,7 @@ export default function LeaveManagerDashboard({ currentUser }) {
 
     const handleCalendarEventChange = async (eventId, payload) => {
         setActionError('');
+        setFeedbackMessage('');
         try {
             await handleUpdateEvent(eventId, payload);
         } catch (error) {
@@ -86,6 +96,32 @@ export default function LeaveManagerDashboard({ currentUser }) {
     };
 
     const handleModalSubmit = async (payload) => {
+        setFeedbackMessage('');
+
+        if (usesRequestFlow) {
+            if (modalState?.mode === 'edit' && modalState.event) {
+                await createRequest({
+                    ...payload,
+                    requestType: 'update',
+                    eventId: modalState.event.id,
+                });
+                setFeedbackMessage(
+                    'Richiesta di modifica inviata! Verrà applicata dopo la revisione di un Responsabile.'
+                );
+            } else {
+                await createRequest({
+                    ...payload,
+                    requestType: 'create',
+                });
+                setFeedbackMessage(
+                    'Richiesta inviata! Comparirà sul calendario non appena verrà approvata.'
+                );
+            }
+            onRefreshPendingCount?.();
+            closeModal();
+            return;
+        }
+
         if (modalState?.mode === 'edit' && modalState.event) {
             await handleUpdateEvent(modalState.event.id, payload);
         } else {
@@ -95,6 +131,21 @@ export default function LeaveManagerDashboard({ currentUser }) {
     };
 
     const handleModalDelete = async (eventId) => {
+        setFeedbackMessage('');
+
+        if (usesRequestFlow) {
+            await createRequest({
+                requestType: 'delete',
+                eventId,
+            });
+            setFeedbackMessage(
+                "Richiesta di eliminazione inviata! L'evento verrà rimosso dopo l'approvazione."
+            );
+            onRefreshPendingCount?.();
+            closeModal();
+            return;
+        }
+
         await handleDeleteEvent(eventId);
         closeModal();
     };
@@ -118,8 +169,12 @@ export default function LeaveManagerDashboard({ currentUser }) {
 
     const canEditModalEvent =
         modalState?.mode === 'edit'
-            ? modalState.event?.userId === currentUser?.userId
+            ? isResponsabile || modalState.event?.userId === currentUser?.userId
             : true;
+
+    const readOnlyModalNotice = usesRequestFlow
+        ? 'Puoi inviare richieste di modifica o rimozione solo per i tuoi eventi.'
+        : 'Puoi modificare o eliminare solo i tuoi eventi.';
 
     return (
         <div className="dashboard-layout">
@@ -129,7 +184,7 @@ export default function LeaveManagerDashboard({ currentUser }) {
                     className="b primary new-event-btn"
                     onClick={() => openCreateModal()}
                 >
-                    + Nuovo evento
+                    {usesRequestFlow ? '+ Nuova richiesta' : '+ Nuovo evento'}
                 </button>
                 <UpcomingEventsCard
                     events={visibleCalendarEvents}
@@ -150,9 +205,36 @@ export default function LeaveManagerDashboard({ currentUser }) {
                     onDismiss={() => setActionError('')}
                 />
 
+                {feedbackMessage && (
+                    <div className="dashboard-feedback-banner" role="status">
+                        <span>{feedbackMessage}</span>
+                        <div className="dashboard-feedback-actions">
+                            {requestsEnabled && (
+                                <button
+                                    type="button"
+                                    className="dashboard-feedback-link"
+                                    onClick={() => onNavigate?.('requests')}
+                                >
+                                    Vai a Richieste
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                className="dashboard-feedback-dismiss"
+                                aria-label="Chiudi notifica"
+                                onClick={() => setFeedbackMessage('')}
+                            >
+                                &times;
+                            </button>
+                        </div>
+                    </div>
+                )}
+
                 <CalendarCard
                     events={visibleCalendarEvents}
                     currentUserId={currentUser?.userId ?? null}
+                    isResponsabile={isResponsabile}
+                    requestsEnabled={requestsEnabled}
                     getUserColor={getUserColor}
                     onEventClick={openEditModal}
                     onDateSelect={openCreateModal}
@@ -168,6 +250,8 @@ export default function LeaveManagerDashboard({ currentUser }) {
                     initialStartDate={modalState.startDate ?? null}
                     initialEndDate={modalState.endDate ?? null}
                     canEdit={canEditModalEvent}
+                    isRequestFlow={usesRequestFlow}
+                    readOnlyNotice={readOnlyModalNotice}
                     onClose={closeModal}
                     onSubmit={handleModalSubmit}
                     onDelete={handleModalDelete}

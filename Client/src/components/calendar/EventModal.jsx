@@ -13,23 +13,29 @@ export default function EventModal({
     initialStartDate = null,
     initialEndDate = null,
     canEdit = true,
+    isRequestFlow = false,
+    readOnlyNotice = '',
     onClose,
     onSubmit,
     onDelete,
 }) {
-    const isEditMode = mode === 'edit' && Boolean(initialEvent);
-    const isReadOnly = isEditMode && !canEdit;
+    const isEditEventMode = mode === 'edit' && Boolean(initialEvent);
+    const isEditRequestMode = mode === 'edit-request' && Boolean(initialEvent);
+    const hasInitialItem = isEditEventMode || isEditRequestMode;
+    const isReadOnly = isEditEventMode && !canEdit;
 
-    const [title, setTitle] = useState(isEditMode ? initialEvent.title ?? '' : '');
+    const [title, setTitle] = useState(
+        hasInitialItem ? initialEvent.title ?? '' : ''
+    );
     const [eventType, setEventType] = useState(
-        isEditMode ? getValidEventType(initialEvent.eventType) : 'ferie'
+        hasInitialItem ? getValidEventType(initialEvent.eventType) : 'ferie'
     );
     const [startDate, setStartDate] = useState(() =>
-        toInputDate(isEditMode ? initialEvent.startDate : initialStartDate)
+        toInputDate(hasInitialItem ? initialEvent.startDate : initialStartDate)
     );
     const [endDate, setEndDate] = useState(() =>
         toInputDate(
-            isEditMode
+            hasInitialItem
                 ? initialEvent.endDate
                 : (initialEndDate ?? initialStartDate)
         )
@@ -72,7 +78,7 @@ export default function EventModal({
 
         const trimmedTitle = title.trim();
         if (!trimmedTitle) {
-            setError("Inserisci un titolo per l'evento.");
+            setError('Inserisci un titolo.');
             return;
         }
         if (trimmedTitle.length > 200) {
@@ -98,14 +104,14 @@ export default function EventModal({
                 eventType,
             });
         } catch (err) {
-            setError(err?.message || "Errore durante il salvataggio dell'evento.");
+            setError(err?.message || 'Errore durante il salvataggio.');
         } finally {
             setIsSubmitting(false);
         }
     };
 
     const handleDelete = async () => {
-        if (!isEditMode || isReadOnly || !onDelete || isBusy) return;
+        if (!hasInitialItem || isReadOnly || !onDelete || isBusy) return;
 
         if (!confirmDelete) {
             setConfirmDelete(true);
@@ -117,20 +123,63 @@ export default function EventModal({
         try {
             await onDelete(initialEvent.id);
         } catch (err) {
-            setError(err?.message || "Errore durante l'eliminazione dell'evento.");
+            setError(err?.message || "Errore durante l'operazione.");
             setConfirmDelete(false);
         } finally {
             setIsDeleting(false);
         }
     };
 
-    const badgeLabel = isEditMode
-        ? (isReadOnly ? 'Dettagli evento' : 'Modifica evento')
-        : 'Nuovo evento';
+    let badgeLabel = 'Nuovo evento';
+    let headingText = 'Aggiungi evento';
+    let noticeText = '';
+    let submitLabel = isSubmitting ? 'Salvataggio...' : 'Crea evento';
+    let deleteLabel = isDeleting
+        ? 'Eliminazione...'
+        : confirmDelete
+          ? 'Conferma eliminazione'
+          : 'Elimina';
 
-    const headingText = isEditMode
-        ? (isReadOnly ? 'Dettagli assenza' : 'Modifica evento')
-        : 'Aggiungi evento';
+    if (isEditRequestMode) {
+        badgeLabel = 'Modifica richiesta';
+        headingText = 'Modifica richiesta in attesa';
+        submitLabel = isSubmitting ? 'Salvataggio...' : 'Salva richiesta';
+        deleteLabel = isDeleting
+            ? 'Annullamento...'
+            : confirmDelete
+              ? 'Conferma annullamento'
+              : 'Annulla richiesta';
+    } else if (isEditEventMode) {
+        if (isReadOnly) {
+            badgeLabel = 'Dettagli evento';
+            headingText = 'Dettagli assenza';
+            noticeText =
+                readOnlyNotice || 'Puoi modificare o eliminare solo i tuoi eventi.';
+        } else if (isRequestFlow) {
+            badgeLabel = 'Richiesta su evento';
+            headingText = 'Richiedi modifica o rimozione';
+            noticeText =
+                "Le modifiche o la rimozione verranno applicate al calendario dopo l'approvazione di un Responsabile.";
+            submitLabel = isSubmitting
+                ? 'Invio in corso...'
+                : 'Invia richiesta modifica';
+            deleteLabel = isDeleting
+                ? 'Invio richiesta...'
+                : confirmDelete
+                  ? 'Conferma richiesta rimozione'
+                  : 'Richiedi eliminazione';
+        } else {
+            badgeLabel = 'Modifica evento';
+            headingText = 'Modifica evento';
+            submitLabel = isSubmitting ? 'Salvataggio...' : 'Salva modifiche';
+        }
+    } else if (isRequestFlow) {
+        badgeLabel = 'Nuova richiesta';
+        headingText = 'Richiedi assenza';
+        noticeText =
+            'La richiesta verrà inviata ai Responsabili e comparirà sul calendario una volta approvata.';
+        submitLabel = isSubmitting ? 'Invio in corso...' : 'Invia richiesta';
+    }
 
     return (
         <div
@@ -148,7 +197,7 @@ export default function EventModal({
                     <div className="event-modal-heading">
                         <span className="badge">{badgeLabel}</span>
                         <h2 id="event-modal-title">{headingText}</h2>
-                        {isEditMode && initialEvent.user && (
+                        {isEditEventMode && initialEvent.user && (
                             <p className="event-modal-meta">
                                 Creato da <strong>{initialEvent.user}</strong>
                             </p>
@@ -166,10 +215,8 @@ export default function EventModal({
                     </button>
                 </div>
 
-                {isReadOnly && (
-                    <p className="event-modal-notice">
-                        Puoi modificare o eliminare solo i tuoi eventi.
-                    </p>
+                {noticeText && (
+                    <p className="event-modal-notice">{noticeText}</p>
                 )}
 
                 <form className="event-modal-form" onSubmit={handleSubmit} noValidate>
@@ -233,18 +280,14 @@ export default function EventModal({
                     <ErrorBanner message={error} />
 
                     <div className="event-modal-actions">
-                        {isEditMode && !isReadOnly && onDelete ? (
+                        {hasInitialItem && !isReadOnly && onDelete ? (
                             <button
                                 type="button"
                                 className={`b event-modal-delete ${confirmDelete ? 'confirm' : ''}`}
                                 onClick={handleDelete}
                                 disabled={isBusy}
                             >
-                                {isDeleting
-                                    ? 'Eliminazione...'
-                                    : confirmDelete
-                                        ? 'Conferma eliminazione'
-                                        : 'Elimina'}
+                                {deleteLabel}
                             </button>
                         ) : (
                             <span />
@@ -266,11 +309,7 @@ export default function EventModal({
                                     className="b primary"
                                     disabled={isBusy}
                                 >
-                                    {isSubmitting
-                                        ? 'Salvataggio...'
-                                        : isEditMode
-                                            ? 'Salva modifiche'
-                                            : 'Crea evento'}
+                                    {submitLabel}
                                 </button>
                             )}
                         </div>

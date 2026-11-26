@@ -32,6 +32,13 @@ def reject_request(request_id: int):
     return jsonify(request_service.reject_request(request_id, current_user)), 200
 
 
+@requests_bp.route("/<int:request_id>", methods=["PUT", "PATCH"])
+@login_required
+def update_request(request_id: int):
+    data = request.get_json(silent=True)
+    return jsonify(request_service.update_request(request_id, current_user, data)), 200
+
+
 @requests_bp.route("/<int:request_id>", methods=["DELETE"])
 @login_required
 def cancel_request(request_id: int):

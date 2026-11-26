@@ -1,0 +1,200 @@
+.request-item {
+  list-style: none;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--user-color, var(--accent));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.request-item:hover {
+  background-color: var(--cell-in);
+}
+
+.request-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.request-user-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.request-user-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--user-color, var(--accent));
+  flex-shrink: 0;
+}
+
+.request-user-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.request-you-badge {
+  font-size: 0.68rem;
+  padding: 1px 7px;
+}
+
+.request-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.request-action-pill,
+.request-event-pill,
+.request-status-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-color);
+}
+
+.request-action-pill.is-update {
+  color: #93c5fd;
+  background-color: rgba(59, 130, 246, 0.14);
+  border-color: rgba(59, 130, 246, 0.35);
+}
+
+.request-action-pill.is-delete {
+  color: var(--danger-text);
+  background-color: var(--danger-soft);
+  border-color: var(--danger-border);
+}
+
+.request-event-pill {
+  color: var(--text-main);
+  background-color: var(--bg-card);
+}
+
+.request-event-pill.is-ferie {
+  color: var(--accent-text);
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.request-event-pill.is-permesso {
+  color: #bae6fd;
+  background-color: rgba(14, 165, 233, 0.14);
+  border-color: rgba(14, 165, 233, 0.35);
+}
+
+.request-event-pill.is-malattia {
+  color: #fde68a;
+  background-color: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.request-status-pill.is-pending {
+  color: #fde68a;
+  background-color: rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.38);
+}
+
+.request-status-pill.is-approved {
+  color: #bbf7d0;
+  background-color: rgba(34, 197, 94, 0.15);
+  border-color: rgba(34, 197, 94, 0.38);
+}
+
+.request-status-pill.is-rejected {
+  color: var(--danger-text);
+  background-color: var(--danger-soft);
+  border-color: var(--danger-border);
+}
+
+.request-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.request-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.request-dates {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--text-muted);
+}
+
+.request-item-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid rgba(44, 45, 51, 0.65);
+}
+
+.request-meta-text {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.request-meta-text strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.request-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+button.b.request-btn-small {
+  padding: 5px 11px;
+  font-size: 0.82rem;
+  border-radius: 8px;
+}
+
+button.b.request-btn-danger {
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+  background-color: var(--danger-soft);
+}
+
+button.b.request-btn-danger:hover:not(:disabled),
+button.b.request-btn-danger.confirm {
+  background-color: var(--danger-solid);
+  border-color: var(--danger-solid);
+  color: #ffffff;
+}
+
+button.b.primary.request-btn-approve {
+  background-color: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+button.b.primary.request-btn-approve:hover:not(:disabled) {
+  background-color: #15803d;
+  border-color: #15803d;
+}

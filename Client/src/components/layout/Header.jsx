@@ -3,10 +3,27 @@ import "./Header.css";
 
 const NAV_ITEMS = [
     { id: "dashboard", label: "Dashboard" },
-    { id: "requests", label: "Richieste" },
+    { id: "requests", label: "Richieste", requiresRequestsEnabled: true },
 ];
 
-export default function Header({ name, activePage, onNavigate, onLogout }) {
+export default function Header({
+    user,
+    isResponsabile = false,
+    requestsEnabled = true,
+    pendingRequestsCount = 0,
+    activePage,
+    onNavigate,
+    onLogout,
+}) {
+    const name = user?.name ?? "";
+
+    const visibleNavItems = NAV_ITEMS.filter((item) => {
+        if (item.requiresRequestsEnabled) {
+            return Boolean(requestsEnabled);
+        }
+        return true;
+    });
+
     const handleNavClick = (event, pageId) => {
         event.preventDefault();
         onNavigate?.(pageId);
@@ -22,7 +39,7 @@ export default function Header({ name, activePage, onNavigate, onLogout }) {
 
             <nav>
                 <ul className="nav-list">
-                    {NAV_ITEMS.map((item) => (
+                    {visibleNavItems.map((item) => (
                         <li key={item.id}>
                             <a
                                 href={`#${item.id}`}
@@ -30,13 +47,22 @@ export default function Header({ name, activePage, onNavigate, onLogout }) {
                                 aria-current={activePage === item.id ? "page" : undefined}
                                 onClick={(event) => handleNavClick(event, item.id)}
                             >
-                                {item.label}
+                                <span>{item.label}</span>
+                                {item.id === "requests" && pendingRequestsCount > 0 && (
+                                    <span
+                                        className="nav-badge"
+                                        aria-label={`${pendingRequestsCount} richieste in attesa`}
+                                    >
+                                        {pendingRequestsCount}
+                                    </span>
+                                )}
                             </a>
                         </li>
                     ))}
                     <li>
                         <AccountMenu
                             name={name}
+                            isResponsabile={isResponsabile}
                             onNavigate={onNavigate}
                             onLogout={onLogout}
                         />

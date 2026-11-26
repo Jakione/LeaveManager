@@ -6,7 +6,6 @@ import "./LoginPage.css";
 export default function LoginPage({ onLoginSuccess }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [remember, setRemember] = useState(false);
     const [error, setError] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -19,7 +18,6 @@ export default function LoginPage({ onLoginSuccess }) {
             const user = await login({
                 email: email.trim(),
                 password,
-                remember,
             });
             onLoginSuccess?.(user);
         } catch (err) {
@@ -73,16 +71,6 @@ export default function LoginPage({ onLoginSuccess }) {
                             disabled={isSubmitting}
                         />
                     </div>
-
-                    <label className="login-remember">
-                        <input
-                            type="checkbox"
-                            checked={remember}
-                            onChange={(e) => setRemember(e.target.checked)}
-                            disabled={isSubmitting}
-                        />
-                        <span>Remember me</span>
-                    </label>
 
                     <ErrorBanner message={error} />
 

@@ -93,11 +93,11 @@
 }
 
 .account-dropdown-header {
-  padding: 6px 10px 8px;
+  padding: 6px 10px 10px;
   border-bottom: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   text-align: left;
 }
 
@@ -115,6 +115,30 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.account-role-badge {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-color);
+}
+
+.account-role-badge.is-responsabile {
+  color: var(--accent-text);
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.account-role-badge.is-dipendente {
+  color: var(--text-muted);
+  background-color: var(--bg-main);
+  border-color: var(--border-color);
 }
 
 /* Voce di menu nel dropdown */

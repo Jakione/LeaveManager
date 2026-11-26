@@ -13,10 +13,10 @@ from utils.validators import parse_event_payload
 
 
 def list_requests(actor: User, raw_status: str | None = None) -> list[dict]:
-    stmt = db.select(Request)
+    if not settings_service.is_requests_enabled():
+        return []
 
-    if not actor.is_responsabile:
-        stmt = stmt.where(Request.user_id == actor.id)
+    stmt = db.select(Request)
 
     if raw_status is not None and raw_status.strip() != "":
         status_filter = raw_status.strip().lower()
@@ -178,7 +178,39 @@ def reject_request(request_id: int, reviewer: User) -> dict:
     return {"request": req.to_dict()}
 
 
+def update_request(request_id: int, actor: User, data) -> dict:
+    if not settings_service.is_requests_enabled():
+        raise ValidationError("The request system is currently disabled")
+
+    req = db.session.get(Request, request_id)
+    if not req:
+        raise NotFoundError("Request not found")
+
+    if req.user_id != actor.id:
+        raise ForbiddenError("You can only edit your own requests")
+
+    if req.status != "pending":
+        raise ConflictError("Only pending requests can be edited")
+
+    if (req.request_type or "create") == "delete":
+        raise ValidationError(
+            "Delete requests cannot be edited; cancel it if no longer needed"
+        )
+
+    payload = parse_event_payload(data if data is not None else {})
+    req.title = payload["title"]
+    req.start_date = payload["start_date"]
+    req.end_date = payload["end_date"]
+    req.event_type = payload["event_type"]
+    db.session.commit()
+
+    return req.to_dict()
+
+
 def cancel_request(request_id: int, actor: User) -> None:
+    if not settings_service.is_requests_enabled():
+        raise ValidationError("The request system is currently disabled")
+
     req = db.session.get(Request, request_id)
     if not req:
         raise NotFoundError("Request not found")

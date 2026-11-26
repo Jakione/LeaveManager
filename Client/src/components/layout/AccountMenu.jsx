@@ -3,13 +3,19 @@ import defaultUserIcon from "../../assets/default_user_icon.svg";
 import "./AccountMenu.css";
 
 const MENU_ITEMS = [
-    { id: "settings", label: "Settings" },
+    { id: "settings", label: "Impostazioni" },
 ];
 
-export default function AccountMenu({ name, onNavigate, onLogout }) {
+export default function AccountMenu({
+    name,
+    isResponsabile = false,
+    onNavigate,
+    onLogout,
+}) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const menuRef = useRef(null);
+    const roleLabel = isResponsabile ? "Responsabile" : "Dipendente";
 
     useEffect(() => {
         if (!isMenuOpen) return;
@@ -78,6 +84,13 @@ export default function AccountMenu({ name, onNavigate, onLogout }) {
                     <div className="account-dropdown-header">
                         <span className="account-dropdown-label">Account</span>
                         <span className="account-dropdown-name">{name}</span>
+                        <span
+                            className={`account-role-badge ${
+                                isResponsabile ? "is-responsabile" : "is-dipendente"
+                            }`}
+                        >
+                            {roleLabel}
+                        </span>
                     </div>
                     {MENU_ITEMS.map((item) => (
                         <a

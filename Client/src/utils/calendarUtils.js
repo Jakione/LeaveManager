@@ -1,4 +1,5 @@
-import { addDays, format, max, subDays } from 'date-fns';
+import { addDays, format, max, parseISO, subDays } from 'date-fns';
+import { it } from 'date-fns/locale';
 
 const DEFAULT_EVENT_TYPE = 'ferie';
 
@@ -44,8 +45,17 @@ export function toInclusiveEndDate(startDate, exclusiveEndDate) {
     return max([startDate, subDays(exclusiveEndDate, 1)]);
 }
 
-export function toCalendarEvent(event, { currentUserId, getUserColor }) {
+export function toCalendarEvent(
+    event,
+    {
+        currentUserId,
+        isResponsabile = false,
+        requestsEnabled = false,
+        getUserColor,
+    }
+) {
     const isOwner = currentUserId != null && event.userId === currentUserId;
+    const isEditableOnGrid = isResponsabile || (!requestsEnabled && isOwner);
     const eventType = getValidEventType(event.eventType);
 
     return {
@@ -54,9 +64,9 @@ export function toCalendarEvent(event, { currentUserId, getUserColor }) {
         start: event.startDate,
         end: toExclusiveEndDate(event.startDate, event.endDate),
         allDay: true,
-        editable: isOwner,
-        startEditable: isOwner,
-        durationEditable: isOwner,
+        editable: isEditableOnGrid,
+        startEditable: isEditableOnGrid,
+        durationEditable: isEditableOnGrid,
         backgroundColor: getUserColor(event.userId),
         textColor: '#ffffff',
         classNames: [`event-type-${eventType}`],
@@ -67,6 +77,36 @@ export function toCalendarEvent(event, { currentUserId, getUserColor }) {
             rawEvent: event,
         },
     };
+}
+
+export function formatDateRange(startDate, endDate) {
+    if (!(startDate instanceof Date) || Number.isNaN(startDate.getTime())) {
+        return '';
+    }
+
+    const startLabel = format(startDate, 'dd MMM yyyy', { locale: it });
+    if (
+        !(endDate instanceof Date) ||
+        Number.isNaN(endDate.getTime()) ||
+        toInputDate(startDate) === toInputDate(endDate)
+    ) {
+        return startLabel;
+    }
+
+    return `${startLabel} → ${format(endDate, 'dd MMM yyyy', { locale: it })}`;
+}
+
+export function formatIsoTimestamp(isoString) {
+    if (typeof isoString !== 'string' || !isoString.trim()) {
+        return '';
+    }
+
+    const parsed = parseISO(isoString);
+    if (Number.isNaN(parsed.getTime())) {
+        return '';
+    }
+
+    return format(parsed, 'dd MMM yyyy, HH:mm', { locale: it });
 }
 
 export function buildUpdatedEventPayload(calendarEvent) {

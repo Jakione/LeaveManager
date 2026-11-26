@@ -12,6 +12,8 @@ import './CalendarCard.css';
 export default function CalendarCard({
     events,
     currentUserId = null,
+    isResponsabile = false,
+    requestsEnabled = false,
     getUserColor,
     onEventClick,
     onDateSelect,
@@ -26,8 +28,16 @@ export default function CalendarCard({
     }, [onEventClick, onDateSelect, onEventChange]);
 
     const calendarEvents = useMemo(
-        () => events.map((event) => toCalendarEvent(event, { currentUserId, getUserColor })),
-        [events, currentUserId, getUserColor]
+        () =>
+            events.map((event) =>
+                toCalendarEvent(event, {
+                    currentUserId,
+                    isResponsabile,
+                    requestsEnabled,
+                    getUserColor,
+                })
+            ),
+        [events, currentUserId, isResponsabile, requestsEnabled, getUserColor]
     );
 
     useEffect(() => {
