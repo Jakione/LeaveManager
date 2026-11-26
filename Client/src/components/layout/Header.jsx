@@ -1,10 +1,15 @@
 import AccountMenu from "./AccountMenu.jsx";
 import "./Header.css";
 
-export default function Header({ name, onNavigate, onLogout }) {
-    const handleDashboardClick = (event) => {
+const NAV_ITEMS = [
+    { id: "dashboard", label: "Dashboard" },
+    { id: "requests", label: "Richieste" },
+];
+
+export default function Header({ name, activePage, onNavigate, onLogout }) {
+    const handleNavClick = (event, pageId) => {
         event.preventDefault();
-        onNavigate?.("dashboard");
+        onNavigate?.(pageId);
     };
 
     return (
@@ -17,16 +22,22 @@ export default function Header({ name, onNavigate, onLogout }) {
 
             <nav>
                 <ul className="nav-list">
-                    <li>
-                        <a href="#dashboard" className="b" onClick={handleDashboardClick}>
-                            Dashboard
-                        </a>
-                    </li>
-                    <li><a href="#" className="b">Richieste</a></li>
+                    {NAV_ITEMS.map((item) => (
+                        <li key={item.id}>
+                            <a
+                                href={`#${item.id}`}
+                                className="b"
+                                aria-current={activePage === item.id ? "page" : undefined}
+                                onClick={(event) => handleNavClick(event, item.id)}
+                            >
+                                {item.label}
+                            </a>
+                        </li>
+                    ))}
                     <li>
                         <AccountMenu
                             name={name}
-                            onOpenSettings={() => onNavigate?.("settings")}
+                            onNavigate={onNavigate}
                             onLogout={onLogout}
                         />
                     </li>

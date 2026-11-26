@@ -1,14 +1,13 @@
 import Header from './components/layout/Header.jsx'
 import Footer from './components/layout/Footer.jsx'
 import LoginPage from './pages/LoginPage.jsx'
-import LeaveManagerDashboard from './pages/LeaveManagerDashboard.jsx'
-import SettingsPage from './pages/SettingsPage.jsx'
+import { DEFAULT_PAGE, PAGES } from './pages/pages.js'
 import { useState, useEffect } from 'react'
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(true);
-  const [activePage, setActivePage] = useState("dashboard");
+  const [activePage, setActivePage] = useState(DEFAULT_PAGE);
 
   useEffect(() => {
       const fetchCurrentUser = async () => {
@@ -49,7 +48,13 @@ export default function App() {
           console.error("Error logging out:", error);
       } finally {
           setCurrentUser(null);
-          setActivePage("dashboard");
+          setActivePage(DEFAULT_PAGE);
+      }
+  };
+
+  const handleNavigate = (page) => {
+      if (page in PAGES) {
+          setActivePage(page);
       }
   };
 
@@ -65,21 +70,20 @@ export default function App() {
       return <LoginPage onLoginSuccess={setCurrentUser} />;
   }
 
+  const ActivePage = PAGES[activePage] ?? PAGES[DEFAULT_PAGE];
+
   return (
       <>
           <Header
               name={currentUser.name}
-              onNavigate={setActivePage}
+              activePage={activePage}
+              onNavigate={handleNavigate}
               onLogout={handleLogout}
           />
-          {activePage === "settings" ? (
-              <SettingsPage
-                  currentUser={currentUser}
-                  onBack={() => setActivePage("dashboard")}
-              />
-          ) : (
-              <LeaveManagerDashboard currentUser={currentUser} />
-          )}
+          <ActivePage
+              currentUser={currentUser}
+              onNavigate={handleNavigate}
+          />
           <Footer />
       </>
   );

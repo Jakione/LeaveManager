@@ -1,6 +1,7 @@
+import { DEFAULT_PAGE } from "./pages.js";
 import "./SettingsPage.css";
 
-export default function SettingsPage({ currentUser, onBack }) {
+export default function SettingsPage({ currentUser, onNavigate }) {
     return (
         <main className="settings-page">
             <section className="wrap settings-card">
@@ -17,7 +18,11 @@ export default function SettingsPage({ currentUser, onBack }) {
                 </div>
 
                 <div className="settings-actions">
-                    <button type="button" className="b" onClick={onBack}>
+                    <button
+                        type="button"
+                        className="b"
+                        onClick={() => onNavigate?.(DEFAULT_PAGE)}
+                    >
                         Torna alla Dashboard
                     </button>
                 </div>

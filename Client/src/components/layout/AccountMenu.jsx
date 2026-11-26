@@ -2,7 +2,11 @@ import { useState, useEffect, useRef } from "react";
 import defaultUserIcon from "../../assets/default_user_icon.svg";
 import "./AccountMenu.css";
 
-export default function AccountMenu({ name, onOpenSettings, onLogout }) {
+const MENU_ITEMS = [
+    { id: "settings", label: "Settings" },
+];
+
+export default function AccountMenu({ name, onNavigate, onLogout }) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
     const menuRef = useRef(null);
@@ -31,10 +35,10 @@ export default function AccountMenu({ name, onOpenSettings, onLogout }) {
         };
     }, [isMenuOpen]);
 
-    const handleSettingsClick = (event) => {
+    const handleMenuNavigate = (event, pageId) => {
         event.preventDefault();
         setIsMenuOpen(false);
-        onOpenSettings?.();
+        onNavigate?.(pageId);
     };
 
     const handleLogoutClick = async () => {
@@ -75,14 +79,17 @@ export default function AccountMenu({ name, onOpenSettings, onLogout }) {
                         <span className="account-dropdown-label">Account</span>
                         <span className="account-dropdown-name">{name}</span>
                     </div>
-                    <a
-                        href="#settings"
-                        role="menuitem"
-                        className="account-dropdown-item"
-                        onClick={handleSettingsClick}
-                    >
-                        Settings
-                    </a>
+                    {MENU_ITEMS.map((item) => (
+                        <a
+                            key={item.id}
+                            href={`#${item.id}`}
+                            role="menuitem"
+                            className="account-dropdown-item"
+                            onClick={(event) => handleMenuNavigate(event, item.id)}
+                        >
+                            {item.label}
+                        </a>
+                    ))}
                     <button
                         type="button"
                         role="menuitem"

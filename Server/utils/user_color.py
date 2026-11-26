@@ -4,6 +4,7 @@ DEFAULT_PALETTE = ["#9b4d96", "#2e7d32", "#1565c0", "#d84315", "#6a1b9a", "#0083
 FALLBACK_COLOR = "#9b4d96"
 HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
+
 def get_default_color(user_id):
     """Return a deterministic default hex color from DEFAULT_PALETTE for a given user_id."""
     if user_id is None or not DEFAULT_PALETTE:
