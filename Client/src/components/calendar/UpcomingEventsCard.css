@@ -19,20 +19,51 @@
   gap: 10px;
 }
 
-.upcoming-events-card li {
+.upcoming-empty {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.upcoming-event-button {
+  width: 100%;
   background-color: var(--bg-hover);
   border: 1px solid var(--border-color);
   border-left: 4px solid var(--user-color, var(--accent));
   border-radius: 10px;
   padding: 10px 12px;
   text-align: left;
+  font-family: inherit;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 3px;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
 }
 
-.upcoming-events-card li p {
-  margin: 0;
+.upcoming-event-button:hover {
+  border-color: var(--dn-in);
+  border-left-color: var(--user-color, var(--accent));
+}
+
+.upcoming-event-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.upcoming-event-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.upcoming-event-schedule {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+
+.upcoming-event-user {
   font-size: 0.85rem;
   color: var(--text-muted);
 }

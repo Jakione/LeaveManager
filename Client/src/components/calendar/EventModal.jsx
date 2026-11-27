@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react';
 import {
     getValidEventType,
+    hasEventTimeRange,
+    isPastDate,
+    normalizeTimeString,
     toInputDate,
 } from '../../utils/calendarUtils';
 import EventTypeSelector from './EventTypeSelector';
 import ErrorBanner from '../ui/ErrorBanner';
+import WarningBanner from '../ui/WarningBanner';
 import './EventModal.css';
+
+const DEFAULT_START_TIME = '09:00';
+const DEFAULT_END_TIME = '13:00';
 
 export default function EventModal({
     mode = 'create',
     initialEvent = null,
     initialStartDate = null,
     initialEndDate = null,
+    initialStartTime = null,
+    initialEndTime = null,
     canEdit = true,
     isRequestFlow = false,
     readOnlyNotice = '',
@@ -23,6 +32,9 @@ export default function EventModal({
     const isEditRequestMode = mode === 'edit-request' && Boolean(initialEvent);
     const hasInitialItem = isEditEventMode || isEditRequestMode;
     const isReadOnly = isEditEventMode && !canEdit;
+
+    const rawStartTime = hasInitialItem ? initialEvent.startTime : initialStartTime;
+    const rawEndTime = hasInitialItem ? initialEvent.endTime : initialEndTime;
 
     const [title, setTitle] = useState(
         hasInitialItem ? initialEvent.title ?? '' : ''
@@ -40,12 +52,23 @@ export default function EventModal({
                 : (initialEndDate ?? initialStartDate)
         )
     );
+    const [isAllDay, setIsAllDay] = useState(
+        () => !hasEventTimeRange(rawStartTime, rawEndTime)
+    );
+    const [startTime, setStartTime] = useState(
+        () => normalizeTimeString(rawStartTime) ?? DEFAULT_START_TIME
+    );
+    const [endTime, setEndTime] = useState(
+        () => normalizeTimeString(rawEndTime) ?? DEFAULT_END_TIME
+    );
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
+    const [confirmPastDate, setConfirmPastDate] = useState(false);
 
     const isBusy = isSubmitting || isDeleting;
+    const isPastStartDate = !isReadOnly && isPastDate(startDate);
 
     useEffect(() => {
         const handleKeyDown = (event) => {
@@ -69,6 +92,7 @@ export default function EventModal({
         if (endDate && nextStart && nextStart > endDate) {
             setEndDate(nextStart);
         }
+        if (confirmPastDate) setConfirmPastDate(false);
         if (error) setError('');
     };
 
@@ -93,6 +117,23 @@ export default function EventModal({
             setError('La data di fine non può essere precedente alla data di inizio.');
             return;
         }
+        if (!isAllDay) {
+            if (!startTime || !endTime) {
+                setError("Seleziona sia l'ora di inizio che l'ora di fine.");
+                return;
+            }
+            if (startDate === endDate && endTime <= startTime) {
+                setError(
+                    "Nello stesso giorno l'ora di fine deve essere successiva all'ora di inizio."
+                );
+                return;
+            }
+        }
+        if (isPastStartDate && !confirmPastDate) {
+            setError('');
+            setConfirmPastDate(true);
+            return;
+        }
 
         setError('');
         setIsSubmitting(true);
@@ -101,6 +142,8 @@ export default function EventModal({
                 title: trimmedTitle,
                 startDate,
                 endDate,
+                startTime: isAllDay ? null : startTime,
+                endTime: isAllDay ? null : endTime,
                 eventType,
             });
         } catch (err) {
@@ -180,6 +223,20 @@ export default function EventModal({
             'La richiesta verrà inviata ai Responsabili e comparirà sul calendario una volta approvata.';
         submitLabel = isSubmitting ? 'Invio in corso...' : 'Invia richiesta';
     }
+
+    if (!isSubmitting && isPastStartDate && confirmPastDate) {
+        submitLabel = isRequestFlow
+            ? 'Conferma invio nel passato'
+            : 'Conferma data passata';
+    }
+
+    const pastDateWarningMessage = isPastStartDate
+        ? `Stai selezionando una data precedente a oggi.${
+              confirmPastDate
+                  ? ' Clicca nuovamente sul pulsante di conferma per procedere.'
+                  : ''
+          }`
+        : '';
 
     return (
         <div
@@ -269,6 +326,7 @@ export default function EventModal({
                                 value={endDate}
                                 onChange={(e) => {
                                     setEndDate(e.target.value);
+                                    if (confirmPastDate) setConfirmPastDate(false);
                                     if (error) setError('');
                                 }}
                                 disabled={isReadOnly || isBusy}
@@ -277,6 +335,69 @@ export default function EventModal({
                         </div>
                     </div>
 
+                    <div className="event-modal-time-toggle-row">
+                        <div className="event-modal-time-toggle-info">
+                            <span className="event-modal-time-toggle-label">
+                                Tutto il giorno
+                            </span>
+                            <span className="event-modal-time-toggle-hint">
+                                {isAllDay
+                                    ? "L'evento copre l'intera giornata"
+                                    : 'Fascia oraria specifica'}
+                            </span>
+                        </div>
+
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={isAllDay}
+                            aria-label="Evento tutto il giorno"
+                            className={`event-modal-switch ${isAllDay ? 'is-on' : ''}`}
+                            disabled={isReadOnly || isBusy}
+                            onClick={() => {
+                                setIsAllDay((prev) => !prev);
+                                if (error) setError('');
+                            }}
+                        >
+                            <span className="event-modal-switch-thumb" />
+                        </button>
+                    </div>
+
+                    {!isAllDay && (
+                        <div className="event-modal-dates">
+                            <div className="form-field">
+                                <label htmlFor="event-start-time">Ora inizio</label>
+                                <input
+                                    id="event-start-time"
+                                    type="time"
+                                    value={startTime}
+                                    onChange={(e) => {
+                                        setStartTime(e.target.value);
+                                        if (error) setError('');
+                                    }}
+                                    disabled={isReadOnly || isBusy}
+                                    required
+                                />
+                            </div>
+
+                            <div className="form-field">
+                                <label htmlFor="event-end-time">Ora fine</label>
+                                <input
+                                    id="event-end-time"
+                                    type="time"
+                                    value={endTime}
+                                    onChange={(e) => {
+                                        setEndTime(e.target.value);
+                                        if (error) setError('');
+                                    }}
+                                    disabled={isReadOnly || isBusy}
+                                    required
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    <WarningBanner message={pastDateWarningMessage} />
                     <ErrorBanner message={error} />
 
                     <div className="event-modal-actions">
@@ -306,7 +427,11 @@ export default function EventModal({
                             {!isReadOnly && (
                                 <button
                                     type="submit"
-                                    className="b primary"
+                                    className={`b primary ${
+                                        isPastStartDate && confirmPastDate
+                                            ? 'warning-confirm'
+                                            : ''
+                                    }`}
                                     disabled={isBusy}
                                 >
                                     {submitLabel}

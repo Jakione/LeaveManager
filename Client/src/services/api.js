@@ -2,6 +2,7 @@ import { parseISO } from "date-fns";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 
+/** Converts ISO `startDate` and `endDate` strings from a server item into `Date` objects. */
 function parseDateRangeItem(item) {
     return {
         ...item,
@@ -10,6 +11,7 @@ function parseDateRangeItem(item) {
     };
 }
 
+/** Sends an authenticated JSON HTTP request to the backend API and throws on non-2xx responses. */
 export async function apiRequest(endpoint, { method = "GET", body, errorMessage } = {}) {
     const options = {
         method,
@@ -36,6 +38,7 @@ export async function apiRequest(endpoint, { method = "GET", body, errorMessage 
     return data;
 }
 
+/** Fetches all approved calendar events from the server. */
 export async function getEvents() {
     const data = await apiRequest("/api/events", {
         errorMessage: "Errore caricamento eventi",
@@ -43,6 +46,7 @@ export async function getEvents() {
     return data.map(parseDateRangeItem);
 }
 
+/** Creates a new calendar event (or a pending request when the request system applies). */
 export async function createEvent(payload) {
     const data = await apiRequest("/api/events", {
         method: "POST",
@@ -52,6 +56,7 @@ export async function createEvent(payload) {
     return parseDateRangeItem(data);
 }
 
+/** Updates an existing calendar event by ID. */
 export async function updateEvent(eventId, payload) {
     const data = await apiRequest(`/api/events/${eventId}`, {
         method: "PUT",
@@ -61,6 +66,7 @@ export async function updateEvent(eventId, payload) {
     return parseDateRangeItem(data);
 }
 
+/** Deletes an existing calendar event by ID. */
 export async function deleteEvent(eventId) {
     await apiRequest(`/api/events/${eventId}`, {
         method: "DELETE",
@@ -68,12 +74,14 @@ export async function deleteEvent(eventId) {
     });
 }
 
+/** Fetches the list of registered users with their colors and roles. */
 export async function getUsers() {
     return apiRequest("/api/users", {
         errorMessage: "Errore caricamento utenti",
     });
 }
 
+/** Updates the role (`responsabile` or `dipendente`) of the specified user. */
 export async function updateUserRole(userId, role) {
     const data = await apiRequest(`/api/users/${userId}/role`, {
         method: "PUT",
@@ -83,12 +91,14 @@ export async function updateUserRole(userId, role) {
     return data.user;
 }
 
+/** Fetches the global application settings (such as `requestsEnabled`). */
 export async function getSettings() {
     return apiRequest("/api/settings", {
         errorMessage: "Errore caricamento impostazioni",
     });
 }
 
+/** Updates the global application settings (restricted to managers). */
 export async function updateSettings(payload) {
     return apiRequest("/api/settings", {
         method: "PUT",
@@ -97,6 +107,7 @@ export async function updateSettings(payload) {
     });
 }
 
+/** Fetches leave requests, optionally filtered by status (`pending`, `approved`, or `rejected`). */
 export async function getRequests(status) {
     const query = status ? `?status=${encodeURIComponent(status)}` : "";
     const data = await apiRequest(`/api/requests${query}`, {
@@ -105,6 +116,7 @@ export async function getRequests(status) {
     return data.map(parseDateRangeItem);
 }
 
+/** Submits a new create, update, or delete leave request. */
 export async function createRequest(payload) {
     const data = await apiRequest("/api/requests", {
         method: "POST",
@@ -114,6 +126,7 @@ export async function createRequest(payload) {
     return parseDateRangeItem(data);
 }
 
+/** Updates the details of a pending leave request owned by the current user. */
 export async function updateRequest(requestId, payload) {
     const data = await apiRequest(`/api/requests/${requestId}`, {
         method: "PUT",
@@ -123,6 +136,7 @@ export async function updateRequest(requestId, payload) {
     return parseDateRangeItem(data);
 }
 
+/** Approves a pending leave request and applies the corresponding calendar event change. */
 export async function approveRequest(requestId) {
     const data = await apiRequest(`/api/requests/${requestId}/approve`, {
         method: "PATCH",
@@ -134,6 +148,7 @@ export async function approveRequest(requestId) {
     };
 }
 
+/** Rejects a pending leave request by ID. */
 export async function rejectRequest(requestId) {
     const data = await apiRequest(`/api/requests/${requestId}/reject`, {
         method: "PATCH",
@@ -144,6 +159,7 @@ export async function rejectRequest(requestId) {
     };
 }
 
+/** Cancels and deletes a pending leave request by ID. */
 export async function cancelRequest(requestId) {
     return apiRequest(`/api/requests/${requestId}`, {
         method: "DELETE",
@@ -151,6 +167,7 @@ export async function cancelRequest(requestId) {
     });
 }
 
+/** Fetches the currently authenticated user from the active session. */
 export async function getCurrentUser() {
     const data = await apiRequest("/api/me", {
         errorMessage: "Errore verifica sessione",
@@ -158,6 +175,7 @@ export async function getCurrentUser() {
     return data.user;
 }
 
+/** Authenticates the user with email and password and starts a session. */
 export async function login({ email, password, remember = false }) {
     const data = await apiRequest("/api/login", {
         method: "POST",
@@ -167,6 +185,7 @@ export async function login({ email, password, remember = false }) {
     return data.user;
 }
 
+/** Logs out the current user and clears the server session. */
 export async function logout() {
     return apiRequest("/api/logout", {
         method: "POST",

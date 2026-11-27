@@ -51,9 +51,14 @@ export default function LeaveManagerDashboard({
         [userColorMap]
     );
 
-    const openCreateModal = (startDate = new Date(), endDate = startDate) => {
+    const openCreateModal = (
+        startDate = new Date(),
+        endDate = startDate,
+        startTime = null,
+        endTime = null
+    ) => {
         setActionError('');
-        setModalState({ mode: 'create', startDate, endDate });
+        setModalState({ mode: 'create', startDate, endDate, startTime, endTime });
     };
 
     const openEditModal = (event) => {
@@ -189,6 +194,12 @@ export default function LeaveManagerDashboard({
                 <UpcomingEventsCard
                     events={visibleCalendarEvents}
                     getUserColor={getUserColor}
+                    currentUserId={currentUser?.userId ?? null}
+                    isResponsabile={isResponsabile}
+                    requestsEnabled={requestsEnabled}
+                    onEventClick={openEditModal}
+                    onEventChange={handleCalendarEventChange}
+
                 />
                 <LegendCard
                     users={users}
@@ -249,6 +260,8 @@ export default function LeaveManagerDashboard({
                     initialEvent={modalState.event ?? null}
                     initialStartDate={modalState.startDate ?? null}
                     initialEndDate={modalState.endDate ?? null}
+                    initialStartTime={modalState.startTime ?? null}
+                    initialEndTime={modalState.endTime ?? null}
                     canEdit={canEditModalEvent}
                     isRequestFlow={usesRequestFlow}
                     readOnlyNotice={readOnlyModalNotice}

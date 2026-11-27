@@ -88,7 +88,12 @@ export default function Request({
             <div className="request-item-body">
                 <h3 className="request-title">{request.title}</h3>
                 <p className="request-dates">
-                    {formatDateRange(request.startDate, request.endDate)}
+                    {formatDateRange(
+                        request.startDate,
+                        request.endDate,
+                        request.startTime,
+                        request.endTime
+                    )}
                 </p>
             </div>
 

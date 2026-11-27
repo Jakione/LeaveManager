@@ -7,7 +7,11 @@ from utils.validators import parse_event_payload
 
 def list_approved_events() -> list[dict]:
     approved_events = db.session.scalars(
-        db.select(Event).order_by(Event.start_date.asc(), Event.id.asc())
+        db.select(Event).order_by(
+            Event.start_date.asc(),
+            Event.start_time.asc().nulls_first(),
+            Event.id.asc(),
+        )
     ).all()
     return [event.to_dict() for event in approved_events]
 
@@ -20,6 +24,8 @@ def create_event_or_request(actor: User, data) -> tuple[dict, bool]:
             title=payload["title"],
             start_date=payload["start_date"],
             end_date=payload["end_date"],
+            start_time=payload["start_time"],
+            end_time=payload["end_time"],
             event_type=payload["event_type"],
             user_id=actor.id,
         )
@@ -56,10 +62,16 @@ def update_event(event_id: int, actor: User, data) -> dict:
 
     _ensure_can_mutate_event(event, actor, "edit or move")
 
-    payload = parse_event_payload(data if data is not None else {})
+    payload = parse_event_payload(
+        data if data is not None else {},
+        default_start_time=event.start_time,
+        default_end_time=event.end_time,
+    )
     event.title = payload["title"]
     event.start_date = payload["start_date"]
     event.end_date = payload["end_date"]
+    event.start_time = payload["start_time"]
+    event.end_time = payload["end_time"]
     event.event_type = payload["event_type"]
     db.session.commit()
 

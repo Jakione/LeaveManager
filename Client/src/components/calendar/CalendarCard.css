@@ -85,8 +85,16 @@
 .calendar-host .ec-main {
   border: 1px solid var(--border-color);
   border-radius: 14px;
-  overflow: hidden;
   background-color: var(--bg-card);
+}
+
+.calendar-host .ec-day-grid .ec-main {
+  overflow: hidden;
+}
+
+.calendar-host .ec-time-grid .ec-main {
+  max-block-size: 620px;
+  overflow-y: auto;
 }
 
 /* Weekday column headers */
@@ -256,6 +264,58 @@
 .calendar-host .ec-day-grid .ec-event-title {
   min-block-size: auto;
   font-weight: 500;
+}
+
+/* Orario visibile negli eventi con fascia oraria */
+.calendar-host .ec-event-time {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.94;
+}
+
+.calendar-host .ec-day-grid .ec-event .ec-event-body {
+  align-items: center;
+  gap: 5px;
+}
+
+.calendar-host .ec-day-grid .ec-event .ec-event-time {
+  margin: 0;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background-color: rgba(0, 0, 0, 0.28);
+}
+
+/* Viste con scansione oraria (TimeGrid) */
+.calendar-host .ec-time-grid .ec-sidebar {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background-color: var(--bg-hover);
+}
+
+.calendar-host .ec-time-grid .ec-all-day {
+  background-color: var(--cell-in);
+  border-block-end: 1px solid var(--border-color);
+}
+
+.calendar-host .ec-time-grid .ec-event {
+  border-radius: 7px;
+  padding: 4px 8px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: filter 0.15s ease;
+}
+
+.calendar-host .ec-time-grid .ec-event.ec-draggable {
+  cursor: grab;
+}
+
+.calendar-host .ec-time-grid .ec-event.ec-draggable:active {
+  cursor: grabbing;
+}
+
+.calendar-host .ec-time-grid .ec-event:hover {
+  filter: brightness(1.1);
 }
 
 /* "+N altri" overflow link & popup */

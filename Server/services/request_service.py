@@ -39,6 +39,8 @@ def create_from_event_payload(actor: User, payload: dict) -> dict:
         title=payload["title"],
         start_date=payload["start_date"],
         end_date=payload["end_date"],
+        start_time=payload["start_time"],
+        end_time=payload["end_time"],
         event_type=payload["event_type"],
         status="pending",
     )
@@ -90,8 +92,16 @@ def create_request(actor: User, data) -> dict:
             "title": target_event.title,
             "start_date": target_event.start_date,
             "end_date": target_event.end_date,
+            "start_time": target_event.start_time,
+            "end_time": target_event.end_time,
             "event_type": target_event.event_type or "ferie",
         }
+    elif request_type == "update":
+        payload = parse_event_payload(
+            data,
+            default_start_time=target_event.start_time,
+            default_end_time=target_event.end_time,
+        )
     else:
         payload = parse_event_payload(data)
 
@@ -102,6 +112,8 @@ def create_request(actor: User, data) -> dict:
         title=payload["title"],
         start_date=payload["start_date"],
         end_date=payload["end_date"],
+        start_time=payload["start_time"],
+        end_time=payload["end_time"],
         event_type=payload["event_type"],
         status="pending",
     )
@@ -127,6 +139,8 @@ def approve_request(request_id: int, reviewer: User) -> dict:
             title=req.title,
             start_date=req.start_date,
             end_date=req.end_date,
+            start_time=req.start_time,
+            end_time=req.end_time,
             event_type=req.event_type or "ferie",
             user_id=req.user_id,
         )
@@ -141,6 +155,8 @@ def approve_request(request_id: int, reviewer: User) -> dict:
         req.event.title = req.title
         req.event.start_date = req.start_date
         req.event.end_date = req.end_date
+        req.event.start_time = req.start_time
+        req.event.end_time = req.end_time
         req.event.event_type = req.event_type or "ferie"
         resulting_event = req.event
     elif req_type == "delete":
@@ -197,10 +213,16 @@ def update_request(request_id: int, actor: User, data) -> dict:
             "Delete requests cannot be edited; cancel it if no longer needed"
         )
 
-    payload = parse_event_payload(data if data is not None else {})
+    payload = parse_event_payload(
+        data if data is not None else {},
+        default_start_time=req.start_time,
+        default_end_time=req.end_time,
+    )
     req.title = payload["title"]
     req.start_date = payload["start_date"]
     req.end_date = payload["end_date"]
+    req.start_time = payload["start_time"]
+    req.end_time = payload["end_time"]
     req.event_type = payload["event_type"]
     db.session.commit()
 

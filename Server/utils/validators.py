@@ -1,9 +1,37 @@
-from datetime import date
+from datetime import date, time
 from models import VALID_EVENT_TYPES
 from utils.errors import ValidationError
 
 
-def parse_event_payload(data) -> dict:
+def parse_optional_time(raw_value, field_name: str) -> time | None:
+    if raw_value is None:
+        return None
+    if not isinstance(raw_value, str):
+        raise ValidationError(f"{field_name} must be a time string (HH:MM) or null")
+
+    cleaned = raw_value.strip()
+    if cleaned == "":
+        return None
+
+    try:
+        parsed = time.fromisoformat(cleaned)
+    except ValueError as exc:
+        raise ValidationError(
+            f"{field_name} must be a valid time in HH:MM format"
+        ) from exc
+
+    if parsed.tzinfo is not None:
+        raise ValidationError(f"{field_name} must not include a timezone offset")
+
+    return parsed
+
+
+def parse_event_payload(
+    data,
+    *,
+    default_start_time: time | None = None,
+    default_end_time: time | None = None,
+) -> dict:
     if not isinstance(data, dict):
         raise ValidationError("Invalid JSON payload")
 
@@ -30,6 +58,24 @@ def parse_event_payload(data) -> dict:
     if end_date < start_date:
         raise ValidationError("endDate cannot be earlier than startDate")
 
+    has_time_fields = "startTime" in data or "endTime" in data
+    if has_time_fields:
+        start_time = parse_optional_time(data.get("startTime"), "startTime")
+        end_time = parse_optional_time(data.get("endTime"), "endTime")
+    else:
+        start_time = default_start_time
+        end_time = default_end_time
+
+    if (start_time is None) != (end_time is None):
+        raise ValidationError(
+            "Both startTime and endTime must be provided together, or both omitted for all-day events"
+        )
+
+    if start_date == end_date and start_time is not None and end_time <= start_time:
+        raise ValidationError(
+            "endTime must be later than startTime when startDate and endDate are the same day"
+        )
+
     raw_event_type = data.get("eventType")
     if raw_event_type is None or raw_event_type == "":
         event_type = "ferie"
@@ -45,5 +91,7 @@ def parse_event_payload(data) -> dict:
         "title": title,
         "start_date": start_date,
         "end_date": end_date,
+        "start_time": start_time,
+        "end_time": end_time,
         "event_type": event_type,
     }

@@ -68,6 +68,8 @@ class Event(db.Model):
     title = db.Column(db.String(200), nullable=False)
     start_date = db.Column(db.Date, nullable=False)
     end_date = db.Column(db.Date, nullable=False)
+    start_time = db.Column(db.Time, nullable=True)
+    end_time = db.Column(db.Time, nullable=True)
     event_type = db.Column(
         db.String(20), nullable=False, default="ferie", server_default="ferie"
     )
@@ -84,6 +86,8 @@ class Event(db.Model):
             "user": self.user.name,
             "startDate": self.start_date.isoformat(),
             "endDate": self.end_date.isoformat(),
+            "startTime": self.start_time.strftime("%H:%M") if self.start_time else None,
+            "endTime": self.end_time.strftime("%H:%M") if self.end_time else None,
             "eventType": self.event_type or "ferie",
         }
 
@@ -113,6 +117,8 @@ class Request(db.Model):
     title = db.Column(db.String(200), nullable=False)
     start_date = db.Column(db.Date, nullable=False)
     end_date = db.Column(db.Date, nullable=False)
+    start_time = db.Column(db.Time, nullable=True)
+    end_time = db.Column(db.Time, nullable=True)
     event_type = db.Column(
         db.String(20),
         nullable=False,
@@ -166,6 +172,8 @@ class Request(db.Model):
             "title": self.title,
             "startDate": self.start_date.isoformat(),
             "endDate": self.end_date.isoformat(),
+            "startTime": self.start_time.strftime("%H:%M") if self.start_time else None,
+            "endTime": self.end_time.strftime("%H:%M") if self.end_time else None,
             "eventType": self.event_type or "ferie",
             "status": self.status or "pending",
             "createdAt": self.created_at.isoformat() if self.created_at else None,
