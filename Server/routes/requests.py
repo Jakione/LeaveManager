@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
+from extensions import limiter
 from services import request_service
 from utils.decorators import responsabile_required
 
@@ -15,6 +16,7 @@ def get_requests():
 
 @requests_bp.route("", methods=["POST"])
 @login_required
+@limiter.limit("20 per minute")
 def create_request():
     data = request.get_json(silent=True)
     return jsonify(request_service.create_request(current_user, data)), 201

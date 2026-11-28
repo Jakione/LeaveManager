@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
+from extensions import limiter
 from services import event_service
 
 events_bp = Blueprint("events", __name__, url_prefix="/api/events")
@@ -13,6 +14,7 @@ def get_events():
 
 @events_bp.route("", methods=["POST"])
 @login_required
+@limiter.limit("20 per minute")
 def create_event():
     data = request.get_json(silent=True)
     result, is_request = event_service.create_event_or_request(current_user, data)
