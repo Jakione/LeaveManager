@@ -1,16 +1,24 @@
 import { useEffect, useState } from "react";
 import ErrorBanner from "../ui/ErrorBanner.jsx";
-import { getUsers, updateSettings, updateUserRole } from "../../services/api.js";
+import {
+    getSettings,
+    getUsers,
+    updateSettings,
+    updateUserRole,
+} from "../../services/api.js";
 
 export default function ResponsabileSettings({
     currentUserId,
     onCurrentUserChange,
     requestsEnabled = true,
     onRequestsEnabledChange,
+    onRefreshPendingCount,
     onNavigate,
 }) {
     const [isSavingSettings, setIsSavingSettings] = useState(false);
     const [settingsError, setSettingsError] = useState("");
+    const [autoApproveEnabled, setAutoApproveEnabled] = useState(false);
+    const [autoApproveDays, setAutoApproveDays] = useState("3");
 
     const [users, setUsers] = useState(null);
     const [updatingUserId, setUpdatingUserId] = useState(null);
@@ -20,10 +28,13 @@ export default function ResponsabileSettings({
     useEffect(() => {
         let isCancelled = false;
 
-        getUsers()
-            .then((loadedUsers) => {
-                if (!isCancelled) {
-                    setUsers(loadedUsers);
+        Promise.all([getUsers(), getSettings().catch(() => null)])
+            .then(([loadedUsers, settings]) => {
+                if (isCancelled) return;
+                setUsers(loadedUsers);
+                if (settings) {
+                    setAutoApproveEnabled(Boolean(settings.autoApproveEnabled));
+                    setAutoApproveDays(String(settings.autoApproveDays ?? 3));
                 }
             })
             .catch((error) => {
@@ -40,16 +51,15 @@ export default function ResponsabileSettings({
         };
     }, []);
 
-    const handleToggleRequestsSystem = async () => {
-        if (isSavingSettings) return;
-
-        const nextValue = !requestsEnabled;
+    const saveSettingsPatch = async (patch) => {
         setSettingsError("");
         setIsSavingSettings(true);
-
         try {
-            const updated = await updateSettings({ requestsEnabled: nextValue });
+            const updated = await updateSettings(patch);
             onRequestsEnabledChange?.(Boolean(updated.requestsEnabled));
+            setAutoApproveEnabled(Boolean(updated.autoApproveEnabled));
+            setAutoApproveDays(String(updated.autoApproveDays ?? 3));
+            onRefreshPendingCount?.();
         } catch (error) {
             setSettingsError(
                 error?.message || "Impossibile aggiornare le impostazioni."
@@ -57,6 +67,25 @@ export default function ResponsabileSettings({
         } finally {
             setIsSavingSettings(false);
         }
+    };
+
+    const handleToggleRequestsSystem = () => {
+        if (isSavingSettings) return;
+        saveSettingsPatch({ requestsEnabled: !requestsEnabled });
+    };
+
+    const handleToggleAutoApprove = () => {
+        if (isSavingSettings) return;
+        saveSettingsPatch({ autoApproveEnabled: !autoApproveEnabled });
+    };
+
+    const commitAutoApproveDays = () => {
+        const parsed = Number.parseInt(autoApproveDays, 10);
+        if (Number.isNaN(parsed) || parsed < 1 || parsed > 365) {
+            setSettingsError("Inserisci un numero di giorni compreso tra 1 e 365.");
+            return;
+        }
+        saveSettingsPatch({ autoApproveDays: parsed });
     };
 
     const handleRoleChange = async (targetUserId, nextRole) => {
@@ -136,6 +165,72 @@ export default function ResponsabileSettings({
                     message={settingsError}
                     onDismiss={() => setSettingsError("")}
                 />
+            </div>
+
+            <div className="settings-section">
+                <div className="settings-section-header">
+                    <div>
+                        <h2>Silenzio assenso</h2>
+                        <p className="settings-section-desc">
+                            Approva automaticamente le richieste ancora in attesa
+                            una volta trascorsi i giorni indicati dalla creazione.
+                        </p>
+                    </div>
+
+                    <div className="settings-toggle-controls">
+                        {autoApproveEnabled && (
+                            <label className="settings-days-control">
+                                <input
+                                    type="number"
+                                    min={1}
+                                    max={365}
+                                    aria-label="Giorni per il silenzio assenso"
+                                    value={autoApproveDays}
+                                    disabled={isSavingSettings}
+                                    onChange={(e) => setAutoApproveDays(e.target.value)}
+                                    onBlur={commitAutoApproveDays}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                            e.currentTarget.blur();
+                                        }
+                                    }}
+                                />
+                                <span>giorni</span>
+                            </label>
+                        )}
+
+                        <button
+                            type="button"
+                            role="switch"
+                            aria-checked={autoApproveEnabled}
+                            aria-label="Attiva o disattiva il silenzio assenso"
+                            className={`settings-switch ${
+                                autoApproveEnabled ? "is-on" : ""
+                            }`}
+                            onClick={handleToggleAutoApprove}
+                            disabled={isSavingSettings}
+                        >
+                            <span className="settings-switch-thumb" />
+                        </button>
+                    </div>
+                </div>
+
+                <div className="settings-status-row">
+                    <span
+                        className={`settings-status-badge ${
+                            autoApproveEnabled ? "is-active" : "is-inactive"
+                        }`}
+                    >
+                        {autoApproveEnabled ? "Attivo" : "Disattivato"}
+                    </span>
+                    <span className="settings-status-hint">
+                        {autoApproveEnabled
+                            ? requestsEnabled
+                                ? `Le richieste in attesa vengono accettate dopo ${autoApproveDays || 1} giorni.`
+                                : "Configurato, ma il sistema di richieste è attualmente disattivato."
+                            : "Le richieste restano in attesa finché un Responsabile non le esamina."}
+                    </span>
+                </div>
             </div>
 
             <div className="settings-section">

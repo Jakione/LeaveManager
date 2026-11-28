@@ -1,6 +1,7 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from extensions import db
 from models import (
+    AppSettings,
     Event,
     Request,
     User,
@@ -12,9 +13,75 @@ from utils.errors import ConflictError, ForbiddenError, NotFoundError, Validatio
 from utils.validators import parse_event_payload
 
 
+def _apply_request_approval(req: Request, reviewer_id: int | None = None) -> Event | None:
+    req_type = req.request_type or "create"
+    resulting_event = None
+
+    if req_type == "create":
+        resulting_event = Event(
+            title=req.title,
+            start_date=req.start_date,
+            end_date=req.end_date,
+            start_time=req.start_time,
+            end_time=req.end_time,
+            event_type=req.event_type or "ferie",
+            user_id=req.user_id,
+        )
+        db.session.add(resulting_event)
+        db.session.flush()
+        req.event_id = resulting_event.id
+    elif req_type == "update":
+        if not req.event:
+            raise ConflictError("Cannot approve update: original event no longer exists")
+        req.event.title = req.title
+        req.event.start_date = req.start_date
+        req.event.end_date = req.end_date
+        req.event.start_time = req.start_time
+        req.event.end_time = req.end_time
+        req.event.event_type = req.event_type or "ferie"
+        resulting_event = req.event
+    elif req_type == "delete":
+        if not req.event:
+            raise ConflictError("Cannot approve delete: original event no longer exists")
+        db.session.delete(req.event)
+        req.event_id = None
+
+    req.status = "approved"
+    req.reviewed_by_id = reviewer_id
+    req.reviewed_at = datetime.now(timezone.utc)
+    return resulting_event
+
+
+def auto_approve_expired_requests() -> int:
+    settings = AppSettings.get_solo()
+    if not settings.requests_enabled or not settings.auto_approve_enabled:
+        return 0
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=settings.auto_approve_days)
+    expired = db.session.scalars(
+        db.select(Request)
+        .where(Request.status == "pending", Request.created_at <= cutoff)
+        .order_by(Request.created_at.asc(), Request.id.asc())
+    ).all()
+    if not expired:
+        return 0
+
+    for req in expired:
+        if (req.request_type or "create") in ("update", "delete") and not req.event:
+            req.status = "rejected"
+            req.reviewed_at = datetime.now(timezone.utc)
+            continue
+        _apply_request_approval(req, reviewer_id=None)
+
+    db.session.commit()
+    return len(expired)
+
+
 def list_requests(actor: User, raw_status: str | None = None) -> list[dict]:
     if not settings_service.is_requests_enabled():
         return []
+
+    auto_approve_expired_requests()
 
     stmt = db.select(Request)
 
@@ -131,45 +198,7 @@ def approve_request(request_id: int, reviewer: User) -> dict:
     if req.status != "pending":
         raise ConflictError(f"Request has already been {req.status}")
 
-    req_type = req.request_type or "create"
-    resulting_event = None
-
-    if req_type == "create":
-        resulting_event = Event(
-            title=req.title,
-            start_date=req.start_date,
-            end_date=req.end_date,
-            start_time=req.start_time,
-            end_time=req.end_time,
-            event_type=req.event_type or "ferie",
-            user_id=req.user_id,
-        )
-        db.session.add(resulting_event)
-        db.session.flush()
-        req.event_id = resulting_event.id
-    elif req_type == "update":
-        if not req.event:
-            raise ConflictError(
-                "Cannot approve update: original event no longer exists"
-            )
-        req.event.title = req.title
-        req.event.start_date = req.start_date
-        req.event.end_date = req.end_date
-        req.event.start_time = req.start_time
-        req.event.end_time = req.end_time
-        req.event.event_type = req.event_type or "ferie"
-        resulting_event = req.event
-    elif req_type == "delete":
-        if not req.event:
-            raise ConflictError(
-                "Cannot approve delete: original event no longer exists"
-            )
-        db.session.delete(req.event)
-        req.event_id = None
-
-    req.status = "approved"
-    req.reviewed_by_id = reviewer.id
-    req.reviewed_at = datetime.now(timezone.utc)
+    resulting_event = _apply_request_approval(req, reviewer_id=reviewer.id)
     db.session.commit()
 
     return {

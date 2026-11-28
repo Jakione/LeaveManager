@@ -6,6 +6,7 @@ from utils.validators import parse_event_payload
 
 
 def list_approved_events() -> list[dict]:
+    request_service.auto_approve_expired_requests()
     approved_events = db.session.scalars(
         db.select(Event).order_by(
             Event.start_date.asc(),

@@ -8,6 +8,7 @@ export default function SettingsPage({
     onCurrentUserChange,
     requestsEnabled = true,
     onRequestsEnabledChange,
+    onRefreshPendingCount,
     onNavigate,
 }) {
     const roleLabel = isResponsabile ? "Responsabile" : "Dipendente";
@@ -73,6 +74,7 @@ export default function SettingsPage({
                         onCurrentUserChange={onCurrentUserChange}
                         requestsEnabled={requestsEnabled}
                         onRequestsEnabledChange={onRequestsEnabledChange}
+                        onRefreshPendingCount={onRefreshPendingCount}
                         onNavigate={onNavigate}
                     />
                 )}

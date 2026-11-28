@@ -178,7 +178,15 @@ class Request(db.Model):
             "status": self.status or "pending",
             "createdAt": self.created_at.isoformat() if self.created_at else None,
             "reviewedById": self.reviewed_by_id,
-            "reviewedBy": self.reviewed_by.name if self.reviewed_by else None,
+            "reviewedBy": (
+                self.reviewed_by.name
+                if self.reviewed_by
+                else (
+                    "Silenzio assenso"
+                    if self.status == "approved" and self.reviewed_at
+                    else None
+                )
+            ),
             "reviewedAt": self.reviewed_at.isoformat() if self.reviewed_at else None,
         }
 
@@ -193,6 +201,18 @@ class AppSettings(db.Model):
         default=True,
         server_default=db.true(),
     )
+    auto_approve_enabled = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+        server_default=db.false(),
+    )
+    auto_approve_days = db.Column(
+        db.Integer,
+        nullable=False,
+        default=3,
+        server_default="3",
+    )
     updated_at = db.Column(
         db.DateTime(timezone=True),
         nullable=False,
@@ -205,7 +225,12 @@ class AppSettings(db.Model):
     def get_solo(cls):
         settings = db.session.get(cls, 1)
         if settings is None:
-            settings = cls(id=1, requests_enabled=True)
+            settings = cls(
+                id=1,
+                requests_enabled=True,
+                auto_approve_enabled=False,
+                auto_approve_days=3,
+            )
             db.session.add(settings)
             db.session.commit()
         return settings
@@ -213,5 +238,7 @@ class AppSettings(db.Model):
     def to_dict(self):
         return {
             "requestsEnabled": bool(self.requests_enabled),
+            "autoApproveEnabled": bool(self.auto_approve_enabled),
+            "autoApproveDays": int(self.auto_approve_days or 3),
             "updatedAt": self.updated_at.isoformat() if self.updated_at else None,
         }
