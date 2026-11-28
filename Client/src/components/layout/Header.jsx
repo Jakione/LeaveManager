@@ -14,6 +14,7 @@ export default function Header({
     activePage,
     onNavigate,
     onLogout,
+    onUserChange,
 }) {
     const name = user?.name ?? "";
 
@@ -63,6 +64,9 @@ export default function Header({
                         <AccountMenu
                             name={name}
                             isResponsabile={isResponsabile}
+                            googleConnected={Boolean(user?.googleConnected)}
+                            googleEmail={user?.googleEmail ?? null}
+                            onUserChange={onUserChange}
                             onNavigate={onNavigate}
                             onLogout={onLogout}
                         />

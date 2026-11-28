@@ -11,10 +11,7 @@ from utils.user_color import FALLBACK_COLOR, HEX_COLOR_RE, get_default_color
 
 
 def serialize_authenticated_user(user: User) -> dict:
-    return {
-        **user.to_dict(),
-        "email": user.email,
-    }
+    return user.to_dict(include_private=True)
 
 
 def register_user(data, *, actor=None) -> dict:

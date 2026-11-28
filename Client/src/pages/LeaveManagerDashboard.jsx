@@ -15,6 +15,16 @@ import {
 import './LeaveManagerDashboard.css';
 
 const DEFAULT_USER_COLOR = '#9b4d96';
+const SHOW_GOOGLE_EVENTS_STORAGE_KEY = 'leavemanager_show_google_events';
+
+function readInitialShowGoogleEvents() {
+    try {
+        const stored = window.localStorage.getItem(SHOW_GOOGLE_EVENTS_STORAGE_KEY);
+        return stored === null ? true : stored === 'true';
+    } catch {
+        return true;
+    }
+}
 
 export default function LeaveManagerDashboard({
     currentUser,
@@ -26,10 +36,12 @@ export default function LeaveManagerDashboard({
     const [events, setEvents] = useState([]);
     const [users, setUsers] = useState([]);
     const [hiddenUserIds, setHiddenUserIds] = useState(() => new Set());
+    const [showGoogleEvents, setShowGoogleEvents] = useState(readInitialShowGoogleEvents);
     const [modalState, setModalState] = useState(null);
     const [actionError, setActionError] = useState('');
     const [feedbackMessage, setFeedbackMessage] = useState('');
     const usesRequestFlow = !isResponsabile && Boolean(requestsEnabled);
+    const googleConnected = Boolean(currentUser?.googleConnected);
 
     useEffect(() => {
         getEvents()
@@ -175,6 +187,21 @@ export default function LeaveManagerDashboard({
         });
     };
 
+    const handleToggleGoogleEvents = useCallback(() => {
+        setShowGoogleEvents((prev) => {
+            const next = !prev;
+            try {
+                window.localStorage.setItem(
+                    SHOW_GOOGLE_EVENTS_STORAGE_KEY,
+                    String(next)
+                );
+            } catch {
+                // Ignore localStorage write errors (e.g. private browsing)
+            }
+            return next;
+        });
+    }, []);
+
     const visibleCalendarEvents = useMemo(
         () => events.filter((event) => !hiddenUserIds.has(event.userId)),
         [events, hiddenUserIds]
@@ -215,6 +242,9 @@ export default function LeaveManagerDashboard({
                     hiddenUserIds={hiddenUserIds}
                     getUserColor={getUserColor}
                     onToggleUser={handleToggleUserVisibility}
+                    googleConnected={googleConnected}
+                    showGoogleEvents={showGoogleEvents}
+                    onToggleGoogleEvents={handleToggleGoogleEvents}
                 />
             </aside>
 
@@ -254,6 +284,8 @@ export default function LeaveManagerDashboard({
                     currentUserId={currentUser?.userId ?? null}
                     isResponsabile={isResponsabile}
                     requestsEnabled={requestsEnabled}
+                    googleConnected={googleConnected}
+                    showGoogleEvents={showGoogleEvents}
                     getUserColor={getUserColor}
                     onEventClick={openEditModal}
                     onDateSelect={openCreateModal}

@@ -80,7 +80,8 @@
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  min-width: 190px;
+  min-width: 240px;
+  max-width: 280px;
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 14px;
@@ -139,6 +140,93 @@
   color: var(--text-muted);
   background-color: var(--bg-main);
   border-color: var(--border-color);
+}
+
+/* Sezione integrazione Google Calendar */
+.account-google-section {
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+}
+
+.account-google-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.account-google-status {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #86efac;
+  background-color: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+.account-google-connected {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.account-google-email {
+  font-size: 0.8rem;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-google-btn {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.account-google-btn.connect {
+  color: var(--accent-text);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+}
+
+.account-google-btn.connect:hover:not(:disabled) {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.account-google-btn.disconnect {
+  color: var(--text-muted);
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+}
+
+.account-google-btn.disconnect:hover:not(:disabled) {
+  color: var(--danger-text-hover);
+  background-color: var(--danger-soft);
+  border-color: var(--danger-border);
+}
+
+.account-google-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.account-google-error {
+  font-size: 0.75rem;
+  color: var(--danger-text);
+  line-height: 1.3;
 }
 
 /* Voce di menu nel dropdown */

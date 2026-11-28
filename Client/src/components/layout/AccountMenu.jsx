@@ -1,5 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import defaultUserIcon from "../../assets/default_user_icon.svg";
+import {
+    disconnectGoogleAccount,
+    getGoogleConnectUrl,
+} from "../../services/api.js";
 import "./AccountMenu.css";
 
 const MENU_ITEMS = [
@@ -9,11 +13,16 @@ const MENU_ITEMS = [
 export default function AccountMenu({
     name,
     isResponsabile = false,
+    googleConnected = false,
+    googleEmail = null,
+    onUserChange,
     onNavigate,
     onLogout,
 }) {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [isDisconnectingGoogle, setIsDisconnectingGoogle] = useState(false);
+    const [googleError, setGoogleError] = useState("");
     const menuRef = useRef(null);
     const roleLabel = isResponsabile ? "Responsabile" : "Dipendente";
 
@@ -45,6 +54,36 @@ export default function AccountMenu({
         event.preventDefault();
         setIsMenuOpen(false);
         onNavigate?.(pageId);
+    };
+
+    const handleConnectGoogle = () => {
+        setGoogleError("");
+        window.location.href = getGoogleConnectUrl();
+    };
+
+    const handleDisconnectGoogle = async () => {
+        if (isDisconnectingGoogle) return;
+
+        setGoogleError("");
+        setIsDisconnectingGoogle(true);
+        try {
+            const updatedUser = await disconnectGoogleAccount();
+            if (updatedUser) {
+                onUserChange?.(updatedUser);
+            } else {
+                onUserChange?.((prev) =>
+                    prev
+                        ? { ...prev, googleConnected: false, googleEmail: null }
+                        : prev
+                );
+            }
+        } catch (error) {
+            setGoogleError(
+                error?.message || "Impossibile scollegare Google Calendar."
+            );
+        } finally {
+            setIsDisconnectingGoogle(false);
+        }
     };
 
     const handleLogoutClick = async () => {
@@ -92,6 +131,58 @@ export default function AccountMenu({
                             {roleLabel}
                         </span>
                     </div>
+
+                    <div className="account-google-section">
+                        <div className="account-google-header">
+                            <span className="account-dropdown-label">
+                                Google Calendar
+                            </span>
+                            {googleConnected && (
+                                <span
+                                    className="account-google-status"
+                                    title="Collegato"
+                                >
+                                    Attivo
+                                </span>
+                            )}
+                        </div>
+
+                        {googleConnected ? (
+                            <div className="account-google-connected">
+                                <span
+                                    className="account-google-email"
+                                    title={googleEmail || "Account Google collegato"}
+                                >
+                                    {googleEmail || "Account Google collegato"}
+                                </span>
+                                <button
+                                    type="button"
+                                    className="account-google-btn disconnect"
+                                    onClick={handleDisconnectGoogle}
+                                    disabled={isDisconnectingGoogle}
+                                >
+                                    {isDisconnectingGoogle
+                                        ? "Scollegamento..."
+                                        : "Scollega"}
+                                </button>
+                            </div>
+                        ) : (
+                            <button
+                                type="button"
+                                className="account-google-btn connect"
+                                onClick={handleConnectGoogle}
+                            >
+                                Collega Google Calendar
+                            </button>
+                        )}
+
+                        {googleError && (
+                            <span className="account-google-error" role="alert">
+                                {googleError}
+                            </span>
+                        )}
+                    </div>
+
                     {MENU_ITEMS.map((item) => (
                         <a
                             key={item.id}

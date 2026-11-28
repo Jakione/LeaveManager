@@ -20,6 +20,15 @@ export default function App() {
   const isResponsabile = currentUser?.role === 'responsabile';
 
   useEffect(() => {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('google')) {
+          url.searchParams.delete('google');
+          url.searchParams.delete('reason');
+          const nextSearch = url.searchParams.toString();
+          const cleanUrl = `${url.pathname}${nextSearch ? `?${nextSearch}` : ''}${url.hash}`;
+          window.history.replaceState({}, '', cleanUrl);
+      }
+
       const bootstrapSession = async () => {
           try {
               const user = await getCurrentUser();
@@ -148,6 +157,7 @@ export default function App() {
               activePage={resolvedPage}
               onNavigate={handleNavigate}
               onLogout={handleLogout}
+              onUserChange={setCurrentUser}
           />
           <ActivePage
               currentUser={currentUser}

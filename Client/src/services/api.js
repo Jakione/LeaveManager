@@ -220,3 +220,25 @@ export async function logout() {
         errorMessage: "Errore durante il logout",
     });
 }
+
+/** Returns the direct backend URL to initiate the Google Calendar OAuth 2.0 redirect flow. */
+export function getGoogleConnectUrl() {
+    return `${API_BASE_URL}/api/google/connect`;
+}
+
+/** Disconnects the linked Google Calendar account and returns the updated user object. */
+export async function disconnectGoogleAccount() {
+    const data = await apiRequest("/api/google/disconnect", {
+        method: "POST",
+        errorMessage: "Errore scollegamento Google Calendar",
+    });
+    return data.user;
+}
+
+/** Fetches personal Google Calendar events for the specified ISO 8601 range (`start` to `end`). */
+export async function getGoogleCalendarEvents(start, end) {
+    const params = new URLSearchParams({ start, end });
+    return apiRequest(`/api/google/events?${params.toString()}`, {
+        errorMessage: "Errore caricamento eventi Google Calendar",
+    });
+}

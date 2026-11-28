@@ -1,0 +1,13 @@
+# Environment variables & secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+instance/
+
+# Node
+node_modules/

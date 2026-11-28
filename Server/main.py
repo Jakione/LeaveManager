@@ -1,6 +1,6 @@
-import os
 from flask import Flask, jsonify
 from flask_limiter.errors import RateLimitExceeded
+from config import Config
 from extensions import cors, db, limiter, login_manager, migrate
 from models import User
 from routes import register_blueprints
@@ -23,15 +23,7 @@ def unauthorized():
 def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(__name__)
     app.url_map.strict_slashes = False
-
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-        "DATABASE_URL",
-        "postgresql://leavemanager_user:LeaveMenager2026@localhost/leavemanager",
-    )
-    app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "My-dev-very-strong-key")
-    app.config["RATELIMIT_STORAGE_URI"] = os.environ.get(
-        "RATELIMIT_STORAGE_URI", "memory://"
-    )
+    app.config.from_object(Config)
 
     if test_config:
         app.config.update(test_config)

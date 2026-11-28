@@ -7,6 +7,7 @@ import {
     TimeGrid,
 } from '@event-calendar/core';
 import '@event-calendar/core/index.css';
+import { getGoogleCalendarEvents } from '../../services/api';
 import {
     buildUpdatedEventPayload,
     extractTimedRange,
@@ -38,6 +39,8 @@ export default function CalendarCard({
     currentUserId = null,
     isResponsabile = false,
     requestsEnabled = false,
+    googleConnected = false,
+    showGoogleEvents = true,
     getUserColor,
     onEventClick,
     onDateSelect,
@@ -64,6 +67,12 @@ export default function CalendarCard({
         [events, currentUserId, isResponsabile, requestsEnabled, getUserColor]
     );
 
+    const shouldLoadGoogleEvents = Boolean(googleConnected && showGoogleEvents);
+    const calendarEventsRef = useRef(calendarEvents);
+    const shouldLoadGoogleRef = useRef(shouldLoadGoogleEvents);
+    const googleRangeCacheRef = useRef({ key: '', promise: null });
+    const didMountRef = useRef(false);
+
     useEffect(() => {
         if (!calendarContainerRef.current) {
             return undefined;
@@ -86,6 +95,11 @@ export default function CalendarCard({
         };
 
         const handleRangeMutation = async (info) => {
+            if (info.event.extendedProps?.source === 'google') {
+                info.revert();
+                return;
+            }
+
             const handler = callbacksRef.current.onEventChange;
             if (!handler) {
                 return;
@@ -181,11 +195,62 @@ export default function CalendarCard({
                 },
                 dayMaxEvents: true,
                 moreLinkContent: ({ num }) => `+${num} altri`,
-                events: [],
+                eventSources: [
+                    {
+                        events: (_fetchInfo, successCallback) => {
+                            successCallback(calendarEventsRef.current);
+                        },
+                    },
+                    {
+                        events: (fetchInfo, successCallback, failureCallback) => {
+                            if (!shouldLoadGoogleRef.current) {
+                                successCallback([]);
+                                return;
+                            }
+
+                            const rangeKey = `${fetchInfo.startStr}|${fetchInfo.endStr}`;
+                            if (
+                                googleRangeCacheRef.current.key !== rangeKey ||
+                                !googleRangeCacheRef.current.promise
+                            ) {
+                                googleRangeCacheRef.current = {
+                                    key: rangeKey,
+                                    promise: getGoogleCalendarEvents(
+                                        fetchInfo.startStr,
+                                        fetchInfo.endStr
+                                    ).catch((error) => {
+                                        if (googleRangeCacheRef.current.key === rangeKey) {
+                                            googleRangeCacheRef.current = {
+                                                key: '',
+                                                promise: null,
+                                            };
+                                        }
+                                        throw error;
+                                    }),
+                                };
+                            }
+
+                            googleRangeCacheRef.current.promise
+                                .then((googleEvents) => {
+                                    successCallback(googleEvents);
+                                })
+                                .catch((error) => {
+                                    console.error(
+                                        'Error fetching Google Calendar events:',
+                                        error
+                                    );
+                                    failureCallback(error);
+                                });
+                        },
+                    },
+                ],
                 eventDidMount: ({ el, event }) => {
                     el.title = formatEventTooltip(event);
                 },
                 eventClick: (info) => {
+                    if (info.event.extendedProps?.source === 'google') {
+                        return;
+                    }
                     const rawEvent = info.event.extendedProps?.rawEvent;
                     if (rawEvent) {
                         callbacksRef.current.onEventClick?.(rawEvent);
@@ -211,6 +276,7 @@ export default function CalendarCard({
         calendarInstanceRef.current = ec;
 
         return () => {
+            didMountRef.current = false;
             if (calendarInstanceRef.current) {
                 destroyCalendar(calendarInstanceRef.current);
                 calendarInstanceRef.current = null;
@@ -219,10 +285,22 @@ export default function CalendarCard({
     }, []);
 
     useEffect(() => {
-        if (calendarInstanceRef.current) {
-            calendarInstanceRef.current.setOption('events', calendarEvents);
+        calendarEventsRef.current = calendarEvents;
+        if (!didMountRef.current) {
+            return;
         }
+        calendarInstanceRef.current?.refetchEvents();
     }, [calendarEvents]);
+
+    useEffect(() => {
+        shouldLoadGoogleRef.current = shouldLoadGoogleEvents;
+        if (!didMountRef.current) {
+            didMountRef.current = true;
+            return;
+        }
+        googleRangeCacheRef.current = { key: '', promise: null };
+        calendarInstanceRef.current?.refetchEvents();
+    }, [shouldLoadGoogleEvents]);
 
     return (
         <div className="wrap calendar-card">

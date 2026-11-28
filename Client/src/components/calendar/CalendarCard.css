@@ -209,6 +209,27 @@
   background-image: none;
 }
 
+/* Impegni personali da Google Calendar: stile discreto sullo sfondo */
+.calendar-host .ec-day-grid .ec-event.google-calendar-event,
+.calendar-host .ec-time-grid .ec-event.google-calendar-event,
+.calendar-host .ec-popup .ec-event.google-calendar-event {
+  background-color: rgba(156, 163, 175, 0.12);
+  background-image: none;
+  border: 1px dashed rgba(156, 163, 175, 0.48);
+  color: var(--text-main);
+  box-shadow: none;
+  text-shadow: none;
+  opacity: 0.55;
+  cursor: default;
+}
+
+.calendar-host .ec-day-grid .ec-event.google-calendar-event:hover,
+.calendar-host .ec-time-grid .ec-event.google-calendar-event:hover,
+.calendar-host .ec-popup .ec-event.google-calendar-event:hover {
+  filter: none;
+  opacity: 0.78;
+}
+
 .calendar-host .ec-event.event-type-permesso {
   background-image: repeating-linear-gradient(
     -45deg,

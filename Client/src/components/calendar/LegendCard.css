@@ -122,6 +122,16 @@
   color: var(--text-muted);
 }
 
+.legend-card .legend-google-section {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+.legend-card .legend-google-item {
+  border-style: dashed;
+  --user-color: #9ca3af;
+}
+
 @media (max-width: 768px) {
   .legend-card.wrap {
     padding: 16px;

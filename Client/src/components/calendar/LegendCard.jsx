@@ -7,6 +7,9 @@ export default function LegendCard({
     hiddenUserIds = new Set(),
     getUserColor,
     onToggleUser,
+    googleConnected = false,
+    showGoogleEvents = true,
+    onToggleGoogleEvents,
 }) {
     const sortedUsers = useMemo(() => {
         return [...users].sort((a, b) => {
@@ -57,6 +60,24 @@ export default function LegendCard({
                     })
                 )}
             </div>
+
+            {googleConnected && (
+                <div className="legend-google-section">
+                    <label
+                        className={`legend-item legend-google-item ${
+                            showGoogleEvents ? "" : "is-hidden"
+                        }`}
+                    >
+                        <input
+                            type="checkbox"
+                            className="legend-toggle legend-google-toggle"
+                            checked={showGoogleEvents}
+                            onChange={() => onToggleGoogleEvents?.()}
+                        />
+                        <span className="legend-name">Mostra Google Calendar</span>
+                    </label>
+                </div>
+            )}
         </div>
     );
 }

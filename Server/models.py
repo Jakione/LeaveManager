@@ -24,6 +24,8 @@ class User(UserMixin, db.Model):
         default="dipendente",
         server_default="dipendente",
     )
+    google_refresh_token = db.Column(db.Text, nullable=True)
+    google_email = db.Column(db.String(255), nullable=True)
 
     events = db.relationship(
         "Event", back_populates="user", cascade="all, delete-orphan"
@@ -52,13 +54,18 @@ class User(UserMixin, db.Model):
             return False
         return check_password_hash(self.password_hash, password)
 
-    def to_dict(self):
-        return {
+    def to_dict(self, *, include_private: bool = False):
+        data = {
             "userId": self.id,
             "name": self.name,
             "color": self.color or get_default_color(self.id),
             "role": self.role or "dipendente",
         }
+        if include_private:
+            data["email"] = self.email
+            data["googleConnected"] = bool(self.google_refresh_token)
+            data["googleEmail"] = self.google_email
+        return data
 
 
 class Event(db.Model):

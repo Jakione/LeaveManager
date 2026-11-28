@@ -234,6 +234,10 @@ export function buildUpdatedEventPayload(calendarEvent) {
 
 /** Builds the hover tooltip string for an EventCalendar event, including owner, type, and optional time range. */
 export function formatEventTooltip(calendarEvent) {
+    if (calendarEvent.extendedProps?.source === 'google') {
+        return `${calendarEvent.title} (Google Calendar)`;
+    }
+
     const userName = calendarEvent.extendedProps?.user;
     const eventType = getValidEventType(calendarEvent.extendedProps?.eventType);
     const typeLabel = EVENT_TYPE_LABELS[eventType];
