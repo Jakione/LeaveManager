@@ -297,6 +297,15 @@
   justify-content: flex-end;
 }
 
+.settings-register-header {
+  align-items: center;
+}
+
+.settings-register-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 @media (max-width: 768px) {
   .settings-card.wrap {
     padding: 24px 20px;
@@ -304,6 +313,15 @@
 
   .settings-section {
     padding: 16px;
+  }
+
+  .settings-register-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .settings-register-btn {
+    width: 100%;
   }
 
   .settings-user-row {

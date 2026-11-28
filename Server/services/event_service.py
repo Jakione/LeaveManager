@@ -1,7 +1,7 @@
 from extensions import db
 from models import Event, User
 from services import request_service, settings_service
-from utils.errors import ForbiddenError, NotFoundError
+from utils.errors import ForbiddenError, NotFoundError, ValidationError
 from utils.validators import parse_event_payload
 
 
@@ -16,8 +16,33 @@ def list_approved_events() -> list[dict]:
     return [event.to_dict() for event in approved_events]
 
 
+def _resolve_target_user(actor: User, data: dict) -> User:
+    raw_user_id = data.get("userId")
+    if raw_user_id is None:
+        return actor
+
+    if isinstance(raw_user_id, bool) or not isinstance(raw_user_id, int) or raw_user_id <= 0:
+        raise ValidationError("userId must be a positive integer")
+
+    if raw_user_id == actor.id:
+        return actor
+
+    if not actor.is_responsabile:
+        raise ForbiddenError(
+            "Forbidden: only users with role 'responsabile' can create events for other users"
+        )
+
+    target_user = db.session.get(User, raw_user_id)
+    if not target_user:
+        raise NotFoundError("Selected user not found")
+
+    return target_user
+
+
 def create_event_or_request(actor: User, data) -> tuple[dict, bool]:
-    payload = parse_event_payload(data if data is not None else {})
+    normalized_data = data if data is not None else {}
+    payload = parse_event_payload(normalized_data)
+    target_user = _resolve_target_user(actor, normalized_data)
 
     if actor.is_responsabile or not settings_service.is_requests_enabled():
         new_event = Event(
@@ -27,7 +52,7 @@ def create_event_or_request(actor: User, data) -> tuple[dict, bool]:
             start_time=payload["start_time"],
             end_time=payload["end_time"],
             event_type=payload["event_type"],
-            user_id=actor.id,
+            user_id=target_user.id,
         )
         db.session.add(new_event)
         db.session.commit()

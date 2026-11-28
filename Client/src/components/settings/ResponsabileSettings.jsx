@@ -7,6 +7,7 @@ export default function ResponsabileSettings({
     onCurrentUserChange,
     requestsEnabled = true,
     onRequestsEnabledChange,
+    onNavigate,
 }) {
     const [isSavingSettings, setIsSavingSettings] = useState(false);
     const [settingsError, setSettingsError] = useState("");
@@ -216,6 +217,47 @@ export default function ResponsabileSettings({
                         })}
                     </ul>
                 )}
+            </div>
+
+            <div className="settings-section">
+                <div className="settings-section-header settings-register-header">
+                    <div>
+                        <h2>Colori utenti</h2>
+                        <p className="settings-section-desc">
+                            Personalizza il colore associato a ciascun utente sul
+                            calendario scegliendo dai colori predefiniti o con il
+                            color picker.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="b primary settings-register-btn"
+                        onClick={() => onNavigate?.("userColors")}
+                    >
+                        Gestisci colori
+                    </button>
+                </div>
+            </div>
+
+            <div className="settings-section">
+                <div className="settings-section-header settings-register-header">
+                    <div>
+                        <h2>Registrazione utenti</h2>
+                        <p className="settings-section-desc">
+                            Crea un nuovo account dipendente o responsabile per
+                            consentire l&apos;accesso al calendario.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="b primary settings-register-btn"
+                        onClick={() => onNavigate?.("registerUser")}
+                    >
+                        Registra nuovo utente
+                    </button>
+                </div>
             </div>
         </>
     );

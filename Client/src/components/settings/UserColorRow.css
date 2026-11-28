@@ -1,0 +1,208 @@
+.user-color-item {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.user-color-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.user-color-ident {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.user-color-preview {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  transition: background-color 0.15s ease;
+}
+
+.user-color-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-color-self-badge {
+  font-size: 0.68rem;
+  padding: 1px 7px;
+}
+
+.user-color-hex {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 3px 8px;
+  flex-shrink: 0;
+}
+
+.user-color-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.user-color-presets {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.user-color-control-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.user-color-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.user-color-swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.user-color-swatch:hover:not(:disabled) {
+  transform: scale(1.1);
+}
+
+.user-color-swatch.is-selected {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  transform: scale(1.1);
+}
+
+.user-color-swatch:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.user-color-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.user-color-picker-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px 5px 7px;
+  border-radius: 9px;
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-size: 0.83rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.user-color-picker-label:hover {
+  border-color: var(--dn-in);
+  background-color: var(--bg-hover);
+}
+
+.user-color-picker-input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.user-color-picker-input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.user-color-picker-input::-webkit-color-swatch {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 5px;
+}
+
+.user-color-picker-input::-moz-color-swatch {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 5px;
+}
+
+.user-color-picker-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.user-color-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-color-btn {
+  padding: 6px 12px;
+  font-size: 0.84rem;
+}
+
+.user-color-saved-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: #bbf7d0;
+  background-color: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+@media (max-width: 768px) {
+  .user-color-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .user-color-picker-row {
+    margin-left: 0;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+}

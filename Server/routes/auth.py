@@ -9,7 +9,7 @@ auth_bp = Blueprint("auth", __name__, url_prefix="/api")
 @auth_bp.route("/register", methods=["POST"])
 def register():
     data = request.get_json(silent=True)
-    user_dict = auth_service.register_user(data)
+    user_dict = auth_service.register_user(data, actor=current_user)
     return (
         jsonify(
             {

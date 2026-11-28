@@ -74,6 +74,16 @@ export async function deleteEvent(eventId) {
     });
 }
 
+/** Registers a new user account (restricted to managers). */
+export async function registerUser(payload) {
+    const data = await apiRequest("/api/register", {
+        method: "POST",
+        body: payload,
+        errorMessage: "Errore registrazione utente",
+    });
+    return data.user;
+}
+
 /** Fetches the list of registered users with their colors and roles. */
 export async function getUsers() {
     return apiRequest("/api/users", {
@@ -87,6 +97,24 @@ export async function updateUserRole(userId, role) {
         method: "PUT",
         body: { role },
         errorMessage: "Errore aggiornamento ruolo utente",
+    });
+    return data.user;
+}
+
+/** Fetches the default user color palette defined on the server (restricted to managers). */
+export async function getDefaultUserColors() {
+    const data = await apiRequest("/api/users/colors", {
+        errorMessage: "Errore caricamento colori predefiniti",
+    });
+    return data.defaultColors ?? [];
+}
+
+/** Updates the calendar hex color (`#RRGGBB`) of the specified user (restricted to managers). */
+export async function updateUserColor(userId, color) {
+    const data = await apiRequest(`/api/users/${userId}/color`, {
+        method: "PUT",
+        body: { color },
+        errorMessage: "Errore aggiornamento colore utente",
     });
     return data.user;
 }

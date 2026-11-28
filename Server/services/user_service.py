@@ -1,11 +1,16 @@
 from extensions import db
 from models import User, VALID_USER_ROLES
 from utils.errors import NotFoundError, ValidationError
+from utils.user_color import DEFAULT_PALETTE, HEX_COLOR_RE, get_default_color
 
 
 def list_users() -> list[dict]:
     all_users = db.session.scalars(db.select(User).order_by(User.id.asc())).all()
     return [user.to_dict() for user in all_users]
+
+
+def get_default_colors() -> list[str]:
+    return list(DEFAULT_PALETTE)
 
 
 def update_user_role(user_id: int, data) -> dict:
@@ -31,6 +36,28 @@ def update_user_role(user_id: int, data) -> dict:
             )
 
     target_user.role = role
+    db.session.commit()
+
+    return target_user.to_dict()
+
+
+def update_user_color(user_id: int, data) -> dict:
+    if not isinstance(data, dict):
+        raise ValidationError("Invalid JSON payload")
+
+    target_user = db.session.get(User, user_id)
+    if not target_user:
+        raise NotFoundError("User not found")
+
+    raw_color = data.get("color")
+    if raw_color is None or raw_color == "":
+        next_color = get_default_color(target_user.id)
+    elif isinstance(raw_color, str) and HEX_COLOR_RE.match(raw_color.strip()):
+        next_color = raw_color.strip().lower()
+    else:
+        raise ValidationError("color must be a valid hex color (#RRGGBB)")
+
+    target_user.color = next_color
     db.session.commit()
 
     return target_user.to_dict()

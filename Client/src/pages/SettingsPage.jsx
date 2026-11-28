@@ -73,6 +73,7 @@ export default function SettingsPage({
                         onCurrentUserChange={onCurrentUserChange}
                         requestsEnabled={requestsEnabled}
                         onRequestsEnabledChange={onRequestsEnabledChange}
+                        onNavigate={onNavigate}
                     />
                 )}
 

@@ -73,6 +73,14 @@ export default function LeaveManagerDashboard({
     const handleCreateEvent = async (payload) => {
         const createdEvent = await createEvent(payload);
         setEvents((prevEvents) => [...prevEvents, createdEvent]);
+        setHiddenUserIds((prev) => {
+            if (!prev.has(createdEvent.userId)) {
+                return prev;
+            }
+            const next = new Set(prev);
+            next.delete(createdEvent.userId);
+            return next;
+        });
         return createdEvent;
     };
 
@@ -263,6 +271,9 @@ export default function LeaveManagerDashboard({
                     initialStartTime={modalState.startTime ?? null}
                     initialEndTime={modalState.endTime ?? null}
                     canEdit={canEditModalEvent}
+                    isResponsabile={isResponsabile}
+                    users={users}
+                    currentUser={currentUser}
                     isRequestFlow={usesRequestFlow}
                     readOnlyNotice={readOnlyModalNotice}
                     onClose={closeModal}

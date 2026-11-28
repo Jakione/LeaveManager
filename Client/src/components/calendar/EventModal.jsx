@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
     getValidEventType,
     hasEventTimeRange,
@@ -22,6 +22,9 @@ export default function EventModal({
     initialStartTime = null,
     initialEndTime = null,
     canEdit = true,
+    isResponsabile = false,
+    users = [],
+    currentUser = null,
     isRequestFlow = false,
     readOnlyNotice = '',
     onClose,
@@ -31,11 +34,48 @@ export default function EventModal({
     const isEditEventMode = mode === 'edit' && Boolean(initialEvent);
     const isEditRequestMode = mode === 'edit-request' && Boolean(initialEvent);
     const hasInitialItem = isEditEventMode || isEditRequestMode;
+    const isCreateMode = mode === 'create' && !hasInitialItem;
     const isReadOnly = isEditEventMode && !canEdit;
+
+    const currentUserId = currentUser?.userId ?? null;
+
+    const selectableUsers = useMemo(() => {
+        const list = Array.isArray(users) ? [...users] : [];
+        if (
+            currentUserId != null &&
+            !list.some((user) => user.userId === currentUserId)
+        ) {
+            list.push({
+                userId: currentUserId,
+                name: currentUser.name || 'Utente corrente',
+                color: currentUser.color,
+                role: currentUser.role,
+            });
+        }
+
+        return list.sort((a, b) => {
+            if (currentUserId != null) {
+                if (a.userId === currentUserId) return -1;
+                if (b.userId === currentUserId) return 1;
+            }
+            return (a.name ?? '').localeCompare(b.name ?? '', 'it', {
+                sensitivity: 'base',
+            });
+        });
+    }, [users, currentUserId, currentUser]);
+
+    const canSelectTargetUser =
+        isCreateMode &&
+        isResponsabile &&
+        !isRequestFlow &&
+        selectableUsers.length > 0;
 
     const rawStartTime = hasInitialItem ? initialEvent.startTime : initialStartTime;
     const rawEndTime = hasInitialItem ? initialEvent.endTime : initialEndTime;
 
+    const [selectedUserId, setSelectedUserId] = useState(
+        () => currentUserId ?? selectableUsers[0]?.userId ?? ''
+    );
     const [title, setTitle] = useState(
         hasInitialItem ? initialEvent.title ?? '' : ''
     );
@@ -69,6 +109,20 @@ export default function EventModal({
 
     const isBusy = isSubmitting || isDeleting;
     const isPastStartDate = !isReadOnly && isPastDate(startDate);
+
+    const resolvedSelectedUserId =
+        selectedUserId !== '' &&
+        selectableUsers.some((user) => user.userId === Number(selectedUserId))
+            ? Number(selectedUserId)
+            : (currentUserId ?? selectableUsers[0]?.userId ?? null);
+
+    const selectedUser = useMemo(
+        () =>
+            selectableUsers.find(
+                (user) => user.userId === resolvedSelectedUserId
+            ) ?? null,
+        [selectableUsers, resolvedSelectedUserId]
+    );
 
     useEffect(() => {
         const handleKeyDown = (event) => {
@@ -138,14 +192,20 @@ export default function EventModal({
         setError('');
         setIsSubmitting(true);
         try {
-            await onSubmit({
+            const submitPayload = {
                 title: trimmedTitle,
                 startDate,
                 endDate,
                 startTime: isAllDay ? null : startTime,
                 endTime: isAllDay ? null : endTime,
                 eventType,
-            });
+            };
+
+            if (canSelectTargetUser && resolvedSelectedUserId != null) {
+                submitPayload.userId = resolvedSelectedUserId;
+            }
+
+            await onSubmit(submitPayload);
         } catch (err) {
             setError(err?.message || 'Errore durante il salvataggio.');
         } finally {
@@ -256,7 +316,7 @@ export default function EventModal({
                         <h2 id="event-modal-title">{headingText}</h2>
                         {isEditEventMode && initialEvent.user && (
                             <p className="event-modal-meta">
-                                Creato da <strong>{initialEvent.user}</strong>
+                                Utente: <strong>{initialEvent.user}</strong>
                             </p>
                         )}
                     </div>
@@ -277,6 +337,40 @@ export default function EventModal({
                 )}
 
                 <form className="event-modal-form" onSubmit={handleSubmit} noValidate>
+                    {canSelectTargetUser && (
+                        <div className="form-field">
+                            <label htmlFor="event-user-select">Utente</label>
+                            <div className="event-modal-user-select-wrap">
+                                <span
+                                    className="event-modal-user-dot"
+                                    style={{
+                                        backgroundColor:
+                                            selectedUser?.color || 'var(--accent)',
+                                    }}
+                                    aria-hidden="true"
+                                />
+                                <select
+                                    id="event-user-select"
+                                    className="event-modal-user-select"
+                                    value={resolvedSelectedUserId ?? ''}
+                                    onChange={(e) => {
+                                        setSelectedUserId(Number(e.target.value));
+                                        if (error) setError('');
+                                    }}
+                                    disabled={isBusy}
+                                >
+                                    {selectableUsers.map((user) => (
+                                        <option key={user.userId} value={user.userId}>
+                                            {user.userId === currentUserId
+                                                ? `${user.name} (Tu)`
+                                                : user.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+                    )}
+
                     <EventTypeSelector
                         value={eventType}
                         onChange={(nextType) => {
