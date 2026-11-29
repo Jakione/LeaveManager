@@ -93,6 +93,8 @@ def update_event(event_id: int, actor: User, data) -> dict:
         default_start_time=event.start_time,
         default_end_time=event.end_time,
     )
+    if event.start_date != payload["start_date"]:
+        event.last_reminder_sent_at = None
     event.title = payload["title"]
     event.start_date = payload["start_date"]
     event.end_date = payload["end_date"]

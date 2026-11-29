@@ -9,6 +9,14 @@ VALID_USER_ROLES = ("responsabile", "dipendente")
 VALID_REQUEST_TYPES = ("create", "update", "delete")
 VALID_REQUEST_STATUSES = ("pending", "approved", "rejected")
 
+NOTIFICATION_PREFERENCE_FIELDS = {
+    "requestCreated": "notify_request_created",
+    "requestApproved": "notify_request_approved",
+    "requestRejected": "notify_request_rejected",
+    "autoApproved": "notify_auto_approved",
+    "upcomingEvent": "notify_upcoming_event",
+}
+
 
 class User(UserMixin, db.Model):
     __tablename__ = "users"
@@ -26,6 +34,36 @@ class User(UserMixin, db.Model):
     )
     google_refresh_token = db.Column(db.Text, nullable=True)
     google_email = db.Column(db.String(255), nullable=True)
+    notify_request_created = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True,
+        server_default=db.true(),
+    )
+    notify_request_approved = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True,
+        server_default=db.true(),
+    )
+    notify_request_rejected = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True,
+        server_default=db.true(),
+    )
+    notify_auto_approved = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True,
+        server_default=db.true(),
+    )
+    notify_upcoming_event = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True,
+        server_default=db.true(),
+    )
 
     events = db.relationship(
         "Event", back_populates="user", cascade="all, delete-orphan"
@@ -54,6 +92,12 @@ class User(UserMixin, db.Model):
             return False
         return check_password_hash(self.password_hash, password)
 
+    def get_notification_preferences(self) -> dict[str, bool]:
+        return {
+            key: True if getattr(self, attr) is None else bool(getattr(self, attr))
+            for key, attr in NOTIFICATION_PREFERENCE_FIELDS.items()
+        }
+
     def to_dict(self, *, include_private: bool = False):
         data = {
             "userId": self.id,
@@ -65,6 +109,7 @@ class User(UserMixin, db.Model):
             data["email"] = self.email
             data["googleConnected"] = bool(self.google_refresh_token)
             data["googleEmail"] = self.google_email
+            data["notificationPreferences"] = self.get_notification_preferences()
         return data
 
 
@@ -80,6 +125,7 @@ class Event(db.Model):
     event_type = db.Column(
         db.String(20), nullable=False, default="ferie", server_default="ferie"
     )
+    last_reminder_sent_at = db.Column(db.Date, nullable=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
 
     user = db.relationship("User", back_populates="events")

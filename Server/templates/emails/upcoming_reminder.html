@@ -1,0 +1,29 @@
+{% extends "emails/base_email.html" %}
+
+{% block title %}Promemoria evento in arrivo - LeaveManager{% endblock %}
+
+{% block content %}
+<h3>Promemoria evento in arrivo</h3>
+
+<p>Ciao {{ user_name }},</p>
+
+<p>
+    Ti ricordiamo che il tuo evento inizierà{% if days_remaining is defined and days_remaining is not none %} tra <strong>{{ days_remaining }} giorni</strong>{% else %} a breve{% endif %}.
+</p>
+
+<ul>
+    <li><strong>Titolo:</strong> {{ event_title }}</li>
+    {% if event_type %}
+    <li><strong>Tipologia:</strong> {{ event_type }}</li>
+    {% endif %}
+    <li><strong>Data inizio:</strong> {{ start_date }}</li>
+    <li><strong>Data fine:</strong> {{ end_date }}</li>
+    {% if start_time and end_time %}
+    <li><strong>Orario:</strong> {{ start_time }} - {{ end_time }}</li>
+    {% endif %}
+</ul>
+
+{% if app_url %}
+<p>Puoi visualizzare i tuoi eventi su <a href="{{ app_url }}">LeaveManager</a>.</p>
+{% endif %}
+{% endblock %}

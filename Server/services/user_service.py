@@ -1,5 +1,5 @@
 from extensions import db
-from models import User, VALID_USER_ROLES
+from models import NOTIFICATION_PREFERENCE_FIELDS, User, VALID_USER_ROLES
 from utils.errors import NotFoundError, ValidationError
 from utils.user_color import DEFAULT_PALETTE, HEX_COLOR_RE, get_default_color
 
@@ -61,3 +61,27 @@ def update_user_color(user_id: int, data) -> dict:
     db.session.commit()
 
     return target_user.to_dict()
+
+
+def update_notification_preferences(user: User, data) -> dict[str, bool]:
+    if not isinstance(data, dict) or not data:
+        raise ValidationError("Invalid JSON payload")
+
+    unknown_keys = [
+        key for key in data if key not in NOTIFICATION_PREFERENCE_FIELDS
+    ]
+    if unknown_keys:
+        raise ValidationError(
+            f"Unknown notification preference field(s): {', '.join(unknown_keys)}"
+        )
+
+    for key, value in data.items():
+        if not isinstance(value, bool):
+            raise ValidationError(f"{key} must be a boolean")
+
+    for key, value in data.items():
+        setattr(user, NOTIFICATION_PREFERENCE_FIELDS[key], value)
+
+    db.session.commit()
+    return user.get_notification_preferences()
+

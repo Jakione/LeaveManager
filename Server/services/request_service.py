@@ -8,7 +8,7 @@ from models import (
     VALID_REQUEST_STATUSES,
     VALID_REQUEST_TYPES,
 )
-from services import settings_service
+from services import email_service, settings_service
 from utils.errors import ConflictError, ForbiddenError, NotFoundError, ValidationError
 from utils.validators import parse_event_payload
 
@@ -33,6 +33,8 @@ def _apply_request_approval(req: Request, reviewer_id: int | None = None) -> Eve
     elif req_type == "update":
         if not req.event:
             raise ConflictError("Cannot approve update: original event no longer exists")
+        if req.event.start_date != req.start_date:
+            req.event.last_reminder_sent_at = None
         req.event.title = req.title
         req.event.start_date = req.start_date
         req.event.end_date = req.end_date
@@ -66,14 +68,22 @@ def auto_approve_expired_requests() -> int:
     if not expired:
         return 0
 
+    approved_requests: list[Request] = []
     for req in expired:
         if (req.request_type or "create") in ("update", "delete") and not req.event:
             req.status = "rejected"
             req.reviewed_at = datetime.now(timezone.utc)
             continue
         _apply_request_approval(req, reviewer_id=None)
+        approved_requests.append(req)
 
     db.session.commit()
+    for req in approved_requests:
+        email_service.send_auto_approved_email(
+            req.user,
+            req,
+            auto_approve_days=settings.auto_approve_days,
+        )
     return len(expired)
 
 
@@ -113,6 +123,7 @@ def create_from_event_payload(actor: User, payload: dict) -> dict:
     )
     db.session.add(new_request)
     db.session.commit()
+    email_service.notify_responsabili_request_created(new_request, actor=actor)
     return new_request.to_dict()
 
 
@@ -186,6 +197,7 @@ def create_request(actor: User, data) -> dict:
     )
     db.session.add(new_request)
     db.session.commit()
+    email_service.notify_responsabili_request_created(new_request, actor=actor)
 
     return new_request.to_dict()
 
@@ -200,6 +212,11 @@ def approve_request(request_id: int, reviewer: User) -> dict:
 
     resulting_event = _apply_request_approval(req, reviewer_id=reviewer.id)
     db.session.commit()
+    email_service.send_request_approved_email(
+        req.user,
+        req,
+        reviewer_name=reviewer.name,
+    )
 
     return {
         "request": req.to_dict(),
@@ -219,6 +236,11 @@ def reject_request(request_id: int, reviewer: User) -> dict:
     req.reviewed_by_id = reviewer.id
     req.reviewed_at = datetime.now(timezone.utc)
     db.session.commit()
+    email_service.send_request_rejected_email(
+        req.user,
+        req,
+        reviewer_name=reviewer.name,
+    )
 
     return {"request": req.to_dict()}
 

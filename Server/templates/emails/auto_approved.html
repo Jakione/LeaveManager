@@ -1,0 +1,29 @@
+{% extends "emails/base_email.html" %}
+
+{% block title %}Richiesta approvata automaticamente - LeaveManager{% endblock %}
+
+{% block content %}
+<h3>Richiesta approvata per silenzio-assenso</h3>
+
+<p>Ciao {{ user_name }},</p>
+
+<p>
+    La tua richiesta{% if request_type_label %} di {{ request_type_label }}{% endif %} è stata <strong>approvata automaticamente</strong> per silenzio-assenso{% if auto_approve_days %} (dopo {{ auto_approve_days }} giorni senza revisione){% endif %}.
+</p>
+
+<ul>
+    <li><strong>Titolo:</strong> {{ event_title }}</li>
+    {% if event_type %}
+    <li><strong>Tipologia:</strong> {{ event_type }}</li>
+    {% endif %}
+    <li><strong>Data inizio:</strong> {{ start_date }}</li>
+    <li><strong>Data fine:</strong> {{ end_date }}</li>
+    {% if start_time and end_time %}
+    <li><strong>Orario:</strong> {{ start_time }} - {{ end_time }}</li>
+    {% endif %}
+</ul>
+
+{% if app_url %}
+<p>Puoi consultare il calendario aggiornato su <a href="{{ app_url }}">LeaveManager</a>.</p>
+{% endif %}
+{% endblock %}

@@ -119,6 +119,16 @@ export async function updateUserColor(userId, color) {
     return data.user;
 }
 
+/** Updates the current user's email notification preferences (`PATCH /api/users/me/notifications`). */
+export async function updateNotificationPreferences(preferences) {
+    const data = await apiRequest("/api/users/me/notifications", {
+        method: "PATCH",
+        body: preferences,
+        errorMessage: "Errore aggiornamento preferenze di notifica",
+    });
+    return data.notificationPreferences;
+}
+
 /** Fetches the global application settings (such as `requestsEnabled`). */
 export async function getSettings() {
     return apiRequest("/api/settings", {

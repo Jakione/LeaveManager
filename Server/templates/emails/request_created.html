@@ -1,0 +1,29 @@
+{% extends "emails/base_email.html" %}
+
+{% block title %}Nuova richiesta da approvare - LeaveManager{% endblock %}
+
+{% block content %}
+<h3>Nuova richiesta in attesa di approvazione</h3>
+
+<p>{% if recipient_name %}Ciao {{ recipient_name }},{% else %}Ciao,{% endif %}</p>
+
+<p>
+    <strong>{{ requester_name }}</strong> ha inviato una nuova richiesta{% if request_type_label %} di {{ request_type_label }}{% endif %} su LeaveManager.
+</p>
+
+<ul>
+    <li><strong>Titolo:</strong> {{ event_title }}</li>
+    {% if event_type %}
+    <li><strong>Tipologia:</strong> {{ event_type }}</li>
+    {% endif %}
+    <li><strong>Data inizio:</strong> {{ start_date }}</li>
+    <li><strong>Data fine:</strong> {{ end_date }}</li>
+    {% if start_time and end_time %}
+    <li><strong>Orario:</strong> {{ start_time }} - {{ end_time }}</li>
+    {% endif %}
+</ul>
+
+{% if app_url %}
+<p>Puoi approvare o rifiutare la richiesta accedendo a <a href="{{ app_url }}">LeaveManager</a>.</p>
+{% endif %}
+{% endblock %}
