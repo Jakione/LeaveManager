@@ -36,6 +36,7 @@ def reject_request(request_id: int):
 
 @requests_bp.route("/<int:request_id>", methods=["PUT", "PATCH"])
 @login_required
+@limiter.limit("20 per minute")
 def update_request(request_id: int):
     data = request.get_json(silent=True)
     return jsonify(request_service.update_request(request_id, current_user, data)), 200

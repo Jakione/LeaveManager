@@ -96,6 +96,25 @@ export default function RequestsPage({
         return list;
     }, [requests, activeFilter, currentUserId]);
 
+    const refreshRequestsAfterConflict = async (fallbackErrorMessage, err) => {
+        if (err?.status === 404 || err?.status === 409) {
+            try {
+                const reloaded = await getRequests();
+                setRequests(reloaded);
+                onRefreshPendingCount?.();
+                if (err.status === 404) {
+                    setError(
+                        "La richiesta è stata modificata o annullata dal dipendente. L'elenco è stato aggiornato."
+                    );
+                    return;
+                }
+            } catch {
+                // Keep original error message below if reload fails
+            }
+        }
+        setError(err?.message || fallbackErrorMessage);
+    };
+
     const handleApprove = async (requestId) => {
         if (!isResponsabile || busyRequestId !== null) return;
 
@@ -108,7 +127,7 @@ export default function RequestsPage({
             );
             onRefreshPendingCount?.();
         } catch (err) {
-            setError(err?.message || "Errore durante l'approvazione.");
+            await refreshRequestsAfterConflict("Errore durante l'approvazione.", err);
         } finally {
             setBusyRequestId(null);
         }
@@ -126,7 +145,7 @@ export default function RequestsPage({
             );
             onRefreshPendingCount?.();
         } catch (err) {
-            setError(err?.message || "Errore durante il rifiuto.");
+            await refreshRequestsAfterConflict("Errore durante il rifiuto.", err);
         } finally {
             setBusyRequestId(null);
         }
@@ -156,10 +175,19 @@ export default function RequestsPage({
 
     const handleEditSubmit = async (payload) => {
         if (!editingRequest) return;
-        const updated = await updateRequest(editingRequest.id, payload);
-        setRequests((prev) =>
-            (prev ?? []).map((req) => (req.id === updated.id ? updated : req))
-        );
+        const previousId = editingRequest.id;
+        const updated = await updateRequest(previousId, payload);
+        setRequests((prev) => {
+            const list = prev ?? [];
+            if (updated.id === previousId) {
+                return list.map((req) => (req.id === updated.id ? updated : req));
+            }
+            return [
+                updated,
+                ...list.filter((req) => req.id !== previousId && req.id !== updated.id),
+            ];
+        });
+        onRefreshPendingCount?.();
         setEditingRequest(null);
     };
 

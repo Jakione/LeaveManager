@@ -15,6 +15,17 @@ def get_rate_limit_key() -> str:
     return get_remote_address() or "127.0.0.1"
 
 
+def get_login_email_rate_limit_key() -> str:
+    data = request.get_json(silent=True)
+    if isinstance(data, dict):
+        raw_email = data.get("email")
+        if isinstance(raw_email, str):
+            normalized_email = raw_email.strip().lower()[:120]
+            if normalized_email:
+                return f"login-email:{normalized_email}"
+    return f"login-ip:{get_remote_address() or '127.0.0.1'}"
+
+
 db = SQLAlchemy()
 migrate = Migrate()
 login_manager = LoginManager()

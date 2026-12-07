@@ -51,6 +51,9 @@ class Config:
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL")
     SECRET_KEY = os.environ.get("SECRET_KEY")
     RATELIMIT_STORAGE_URI = os.environ.get("RATELIMIT_STORAGE_URI", "memory://")
+    ALLOW_IN_MEMORY_RATELIMIT = _env_bool("ALLOW_IN_MEMORY_RATELIMIT", False)
+    TRUSTED_PROXY_COUNT = _env_int("TRUSTED_PROXY_COUNT", 0)
+    CONTENT_SECURITY_POLICY = (os.environ.get("CONTENT_SECURITY_POLICY") or "").strip() or None
     MAX_CONTENT_LENGTH = _env_int("MAX_CONTENT_LENGTH", 64 * 1024)
 
     SESSION_COOKIE_HTTPONLY = True

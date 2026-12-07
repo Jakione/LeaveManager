@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ErrorBanner from "../ui/ErrorBanner.jsx";
 import {
     getSettings,
@@ -12,6 +12,7 @@ export default function ResponsabileSettings({
     onCurrentUserChange,
     requestsEnabled = true,
     onRequestsEnabledChange,
+    pendingRequestsCount = 0,
     onRefreshPendingCount,
     onNavigate,
 }) {
@@ -24,9 +25,16 @@ export default function ResponsabileSettings({
     const [updatingUserId, setUpdatingUserId] = useState(null);
     const [usersError, setUsersError] = useState("");
     const isLoadingUsers = users === null && !usersError;
+    const refreshPendingCountRef = useRef(onRefreshPendingCount);
+
+    useEffect(() => {
+        refreshPendingCountRef.current = onRefreshPendingCount;
+    }, [onRefreshPendingCount]);
 
     useEffect(() => {
         let isCancelled = false;
+
+        refreshPendingCountRef.current?.();
 
         Promise.all([getUsers(), getSettings().catch(() => null)])
             .then(([loadedUsers, settings]) => {
@@ -51,6 +59,9 @@ export default function ResponsabileSettings({
         };
     }, []);
 
+    const hasBlockingPendingRequests =
+        Boolean(requestsEnabled) && pendingRequestsCount > 0;
+
     const saveSettingsPatch = async (patch) => {
         setSettingsError("");
         setIsSavingSettings(true);
@@ -64,13 +75,14 @@ export default function ResponsabileSettings({
             setSettingsError(
                 error?.message || "Impossibile aggiornare le impostazioni."
             );
+            onRefreshPendingCount?.();
         } finally {
             setIsSavingSettings(false);
         }
     };
 
     const handleToggleRequestsSystem = () => {
-        if (isSavingSettings) return;
+        if (isSavingSettings || hasBlockingPendingRequests) return;
         saveSettingsPatch({ requestsEnabled: !requestsEnabled });
     };
 
@@ -138,7 +150,7 @@ export default function ResponsabileSettings({
                             requestsEnabled ? "is-on" : ""
                         }`}
                         onClick={handleToggleRequestsSystem}
-                        disabled={isSavingSettings}
+                        disabled={isSavingSettings || hasBlockingPendingRequests}
                     >
                         <span className="settings-switch-thumb" />
                     </button>
@@ -160,6 +172,26 @@ export default function ResponsabileSettings({
                               : "I dipendenti possono aggiungere e modificare direttamente i propri eventi."}
                     </span>
                 </div>
+
+                {hasBlockingPendingRequests && (
+                    <div className="settings-pending-warning" role="status">
+                        <span>
+                            <strong>Disattivazione bloccata:</strong> ci sono{" "}
+                            {pendingRequestsCount === 1
+                                ? "1 richiesta in attesa"
+                                : `${pendingRequestsCount} richieste in attesa`}
+                            . Approva, rifiuta o annulla tutte le richieste in sospeso
+                            prima di disattivare il sistema.
+                        </span>
+                        <button
+                            type="button"
+                            className="settings-pending-link"
+                            onClick={() => onNavigate?.("requests")}
+                        >
+                            Gestisci richieste
+                        </button>
+                    </div>
+                )}
 
                 <ErrorBanner
                     message={settingsError}

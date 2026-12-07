@@ -54,9 +54,48 @@ def _apply_request_approval(req: Request, reviewer_id: int | None = None) -> Eve
     return resulting_event
 
 
+def _resolve_request_owner_id(actor: User, data: dict, target_event: Event | None) -> int:
+    raw_user_id = data.get("userId")
+
+    if target_event is not None:
+        if raw_user_id is not None:
+            if isinstance(raw_user_id, bool) or not isinstance(raw_user_id, int) or raw_user_id <= 0:
+                raise ValidationError("userId must be a positive integer")
+            if raw_user_id != target_event.user_id:
+                raise ValidationError(
+                    "userId does not match the owner of the target event"
+                )
+        return target_event.user_id
+
+    if raw_user_id is None:
+        return actor.id
+
+    if isinstance(raw_user_id, bool) or not isinstance(raw_user_id, int) or raw_user_id <= 0:
+        raise ValidationError("userId must be a positive integer")
+
+    if raw_user_id == actor.id:
+        return actor.id
+
+    if not actor.is_responsabile:
+        raise ForbiddenError(
+            "Forbidden: only users with role 'responsabile' can create requests for other users"
+        )
+
+    target_user = db.session.get(User, raw_user_id)
+    if not target_user:
+        raise NotFoundError("Selected user not found")
+
+    return target_user.id
+
+
 def auto_approve_expired_requests() -> int:
     settings = AppSettings.get_solo()
     if not settings.requests_enabled or not settings.auto_approve_enabled:
+        return 0
+
+    settings = settings_service.get_settings_row(for_share=True)
+    if not settings.requests_enabled or not settings.auto_approve_enabled:
+        db.session.rollback()
         return 0
 
     cutoff = datetime.now(timezone.utc) - timedelta(days=settings.auto_approve_days)
@@ -64,8 +103,10 @@ def auto_approve_expired_requests() -> int:
         db.select(Request)
         .where(Request.status == "pending", Request.created_at <= cutoff)
         .order_by(Request.created_at.asc(), Request.id.asc())
+        .with_for_update(skip_locked=True)
     ).all()
     if not expired:
+        db.session.rollback()
         return 0
 
     approved_requests: list[Request] = []
@@ -128,8 +169,7 @@ def create_from_event_payload(actor: User, payload: dict) -> dict:
 
 
 def create_request(actor: User, data) -> dict:
-    if not settings_service.is_requests_enabled():
-        raise ValidationError("The request system is currently disabled")
+    settings_service.ensure_requests_enabled()
 
     if not isinstance(data, dict):
         raise ValidationError("Invalid JSON payload")
@@ -183,8 +223,10 @@ def create_request(actor: User, data) -> dict:
     else:
         payload = parse_event_payload(data)
 
+    owner_user_id = _resolve_request_owner_id(actor, data, target_event)
+
     new_request = Request(
-        user_id=actor.id,
+        user_id=owner_user_id,
         event_id=target_event.id if target_event else None,
         request_type=request_type,
         title=payload["title"],
@@ -202,15 +244,22 @@ def create_request(actor: User, data) -> dict:
     return new_request.to_dict()
 
 
-def approve_request(request_id: int, reviewer: User) -> dict:
-    if not settings_service.is_requests_enabled():
-        raise ValidationError("The request system is currently disabled")
+def _get_request_for_update(request_id: int) -> Request | None:
+    return db.session.scalar(
+        db.select(Request).where(Request.id == request_id).with_for_update()
+    )
 
-    req = db.session.get(Request, request_id)
+
+def approve_request(request_id: int, reviewer: User) -> dict:
+    settings_service.ensure_requests_enabled()
+
+    req = _get_request_for_update(request_id)
     if not req:
+        db.session.rollback()
         raise NotFoundError("Request not found")
 
     if req.status != "pending":
+        db.session.rollback()
         raise ConflictError(f"Request has already been {req.status}")
 
     resulting_event = _apply_request_approval(req, reviewer_id=reviewer.id)
@@ -228,14 +277,15 @@ def approve_request(request_id: int, reviewer: User) -> dict:
 
 
 def reject_request(request_id: int, reviewer: User) -> dict:
-    if not settings_service.is_requests_enabled():
-        raise ValidationError("The request system is currently disabled")
+    settings_service.ensure_requests_enabled()
 
-    req = db.session.get(Request, request_id)
+    req = _get_request_for_update(request_id)
     if not req:
+        db.session.rollback()
         raise NotFoundError("Request not found")
 
     if req.status != "pending":
+        db.session.rollback()
         raise ConflictError(f"Request has already been {req.status}")
 
     req.status = "rejected"
@@ -252,54 +302,91 @@ def reject_request(request_id: int, reviewer: User) -> dict:
 
 
 def update_request(request_id: int, actor: User, data) -> dict:
-    if not settings_service.is_requests_enabled():
-        raise ValidationError("The request system is currently disabled")
+    settings_service.ensure_requests_enabled()
 
-    req = db.session.get(Request, request_id)
+    req = _get_request_for_update(request_id)
     if not req:
+        db.session.rollback()
         raise NotFoundError("Request not found")
 
     if req.user_id != actor.id:
+        db.session.rollback()
         raise ForbiddenError("You can only edit your own requests")
 
     if req.status != "pending":
+        db.session.rollback()
         raise ConflictError("Only pending requests can be edited")
 
-    if (req.request_type or "create") == "delete":
+    req_type = req.request_type or "create"
+    if req_type == "delete":
+        db.session.rollback()
         raise ValidationError(
             "Delete requests cannot be edited; cancel it if no longer needed"
         )
+
+    if req_type == "update" and not req.event:
+        db.session.rollback()
+        raise ConflictError("Cannot edit update request: original event no longer exists")
 
     payload = parse_event_payload(
         data if data is not None else {},
         default_start_time=req.start_time,
         default_end_time=req.end_time,
     )
-    req.title = payload["title"]
-    req.start_date = payload["start_date"]
-    req.end_date = payload["end_date"]
-    req.start_time = payload["start_time"]
-    req.end_time = payload["end_time"]
-    req.event_type = payload["event_type"]
-    req.created_at = datetime.now(timezone.utc)
-    db.session.commit()
-    email_service.notify_responsabili_request_created(req, actor=actor)
 
-    return req.to_dict()
+    has_changes = (
+        req.title != payload["title"]
+        or req.start_date != payload["start_date"]
+        or req.end_date != payload["end_date"]
+        or req.start_time != payload["start_time"]
+        or req.end_time != payload["end_time"]
+        or (req.event_type or "ferie") != payload["event_type"]
+    )
+    if not has_changes:
+        result = req.to_dict()
+        db.session.rollback()
+        return result
+
+    # Tratta la richiesta modificata come una nuova richiesta:
+    # sostituisce il record pending precedente (nuovo ID -> elimina race condition TOCTOU
+    # se un Responsabile stava approvando la versione vecchia), azzera il timer del
+    # silenzio-assenso (created_at = now) e invia una nuova notifica email ai Responsabili.
+    replacement_request = Request(
+        user_id=req.user_id,
+        event_id=req.event_id,
+        request_type=req_type,
+        title=payload["title"],
+        start_date=payload["start_date"],
+        end_date=payload["end_date"],
+        start_time=payload["start_time"],
+        end_time=payload["end_time"],
+        event_type=payload["event_type"],
+        status="pending",
+        created_at=datetime.now(timezone.utc),
+    )
+    db.session.add(replacement_request)
+    db.session.flush()
+    db.session.delete(req)
+    db.session.commit()
+    email_service.notify_responsabili_request_created(replacement_request, actor=actor)
+
+    return replacement_request.to_dict()
 
 
 def cancel_request(request_id: int, actor: User) -> None:
-    if not settings_service.is_requests_enabled():
-        raise ValidationError("The request system is currently disabled")
+    settings_service.ensure_requests_enabled()
 
-    req = db.session.get(Request, request_id)
+    req = _get_request_for_update(request_id)
     if not req:
+        db.session.rollback()
         raise NotFoundError("Request not found")
 
     if not actor.is_responsabile and req.user_id != actor.id:
+        db.session.rollback()
         raise ForbiddenError("You can only cancel your own requests")
 
     if req.status != "pending":
+        db.session.rollback()
         raise ConflictError("Only pending requests can be cancelled")
 
     db.session.delete(req)

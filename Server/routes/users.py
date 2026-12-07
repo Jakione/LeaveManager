@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request, session
 from flask_login import current_user, login_required, login_user
-from extensions import limiter
+from extensions import db, limiter
+from models import User
 from services import auth_service, user_service
 from utils.decorators import responsabile_required
 
@@ -23,7 +24,18 @@ def get_default_user_colors():
 @responsabile_required
 def update_user_role(user_id: int):
     data = request.get_json(silent=True)
-    return jsonify({"user": user_service.update_user_role(user_id, data)}), 200
+    actor_id = current_user.id
+    previous_version = current_user.session_version or 1
+    updated_user = user_service.update_user_role(user_id, data)
+    if actor_id == user_id:
+        refreshed_actor = db.session.get(User, actor_id)
+        if (
+            refreshed_actor is not None
+            and (refreshed_actor.session_version or 1) != previous_version
+        ):
+            session.clear()
+            login_user(refreshed_actor)
+    return jsonify({"user": updated_user}), 200
 
 
 @users_bp.route("/<int:user_id>/color", methods=["PUT", "PATCH"])

@@ -250,6 +250,45 @@
   color: var(--text-muted);
 }
 
+.settings-pending-warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: #fde68a;
+  background-color: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.settings-pending-warning strong {
+  color: #fef3c7;
+  font-weight: 600;
+}
+
+.settings-pending-link {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  background-color: rgba(245, 158, 11, 0.18);
+  color: #fef3c7;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.settings-pending-link:hover {
+  background-color: rgba(245, 158, 11, 0.32);
+  border-color: rgba(245, 158, 11, 0.72);
+  color: #ffffff;
+}
+
 /* Preferenze notifiche */
 .settings-pref-list {
   list-style: none;
@@ -424,5 +463,15 @@
 
   .settings-password-grid {
     grid-template-columns: 1fr;
+  }
+
+  .settings-pending-warning {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .settings-pending-link {
+    width: 100%;
+    text-align: center;
   }
 }

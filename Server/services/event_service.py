@@ -45,7 +45,7 @@ def create_event_or_request(actor: User, data) -> tuple[dict, bool]:
     payload = parse_event_payload(normalized_data)
     target_user = _resolve_target_user(actor, normalized_data)
 
-    if actor.is_responsabile or not settings_service.is_requests_enabled():
+    if actor.is_responsabile or not settings_service.is_requests_enabled(for_share=True):
         new_event = Event(
             title=payload["title"],
             start_date=payload["start_date"],
@@ -73,11 +73,13 @@ def create_event_or_request(actor: User, data) -> tuple[dict, bool]:
 def _ensure_can_mutate_event(event: Event, actor: User, action_verb: str) -> None:
     if actor.is_responsabile:
         return
-    if settings_service.is_requests_enabled():
+    if settings_service.is_requests_enabled(for_share=True):
+        db.session.rollback()
         raise ForbiddenError(
             f"Employees cannot directly {action_verb} events while the request system is enabled"
         )
     if event.user_id != actor.id:
+        db.session.rollback()
         raise ForbiddenError(f"You can only {action_verb.split()[0]} your own events")
 
 

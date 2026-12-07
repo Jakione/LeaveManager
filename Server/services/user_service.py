@@ -26,20 +26,47 @@ def update_user_role(user_id: int, data) -> dict:
     if role not in VALID_USER_ROLES:
         raise ValidationError("role must be 'responsabile' or 'dipendente'")
 
-    target_user = db.session.get(User, user_id)
-    if not target_user:
-        raise NotFoundError("User not found")
+    # Acquisisce row lock in ordine deterministico (User.id ASC) con FOR UPDATE
+    # per impedire deadlock e race condition sul conteggio dell'ultimo responsabile.
+    if role != "responsabile":
+        locked_users = db.session.scalars(
+            db.select(User)
+            .where(db.or_(User.role == "responsabile", User.id == user_id))
+            .order_by(User.id.asc())
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        ).all()
+        target_user = next((user for user in locked_users if user.id == user_id), None)
+        if not target_user:
+            db.session.rollback()
+            raise NotFoundError("User not found")
 
-    if target_user.is_responsabile and role != "responsabile":
-        responsabili_count = db.session.scalar(
-            db.select(db.func.count(User.id)).where(User.role == "responsabile")
+        if target_user.is_responsabile:
+            other_responsabili = [
+                user
+                for user in locked_users
+                if user.id != user_id and user.role == "responsabile"
+            ]
+            if not other_responsabili:
+                db.session.rollback()
+                raise ValidationError(
+                    "Cannot remove the 'responsabile' role from the last remaining responsabile"
+                )
+    else:
+        target_user = db.session.scalar(
+            db.select(User)
+            .where(User.id == user_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
         )
-        if (responsabili_count or 0) <= 1:
-            raise ValidationError(
-                "Cannot remove the 'responsabile' role from the last remaining responsabile"
-            )
+        if not target_user:
+            db.session.rollback()
+            raise NotFoundError("User not found")
 
+    was_demoted = target_user.is_responsabile and role != "responsabile"
     target_user.role = role
+    if was_demoted:
+        target_user.session_version = (target_user.session_version or 1) + 1
     db.session.commit()
 
     return target_user.to_dict()

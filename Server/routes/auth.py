@@ -1,14 +1,16 @@
 from flask import Blueprint, jsonify, request, session
 from flask_limiter.util import get_remote_address
 from flask_login import current_user, login_required, login_user, logout_user
-from extensions import limiter
+from extensions import get_login_email_rate_limit_key, limiter
 from services import auth_service
+from utils.decorators import responsabile_required
 from utils.errors import UnauthorizedError
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api")
 
 
 @auth_bp.route("/register", methods=["POST"])
+@responsabile_required
 @limiter.limit("10 per minute")
 def register():
     data = request.get_json(silent=True)
@@ -26,6 +28,7 @@ def register():
 
 @auth_bp.route("/login", methods=["POST"])
 @limiter.limit("5 per minute", key_func=get_remote_address)
+@limiter.limit("5 per minute; 20 per hour", key_func=get_login_email_rate_limit_key)
 def login():
     data = request.get_json(silent=True)
     user, remember = auth_service.authenticate_user(data)

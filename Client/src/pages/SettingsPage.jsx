@@ -10,6 +10,7 @@ export default function SettingsPage({
     onCurrentUserChange,
     requestsEnabled = true,
     onRequestsEnabledChange,
+    pendingRequestsCount = 0,
     onRefreshPendingCount,
     onNavigate,
 }) {
@@ -84,6 +85,7 @@ export default function SettingsPage({
                         onCurrentUserChange={onCurrentUserChange}
                         requestsEnabled={requestsEnabled}
                         onRequestsEnabledChange={onRequestsEnabledChange}
+                        pendingRequestsCount={pendingRequestsCount}
                         onRefreshPendingCount={onRefreshPendingCount}
                         onNavigate={onNavigate}
                     />
