@@ -36,7 +36,12 @@ export default function RegisterUserPage({ onNavigate }) {
         }
 
         if (!password) {
-            setError("Inserisci una password per il nuovo utente.");
+            setError("Inserisci una password temporanea per il nuovo utente.");
+            return;
+        }
+
+        if (password.length < 8) {
+            setError("La password temporanea deve contenere almeno 8 caratteri.");
             return;
         }
 
@@ -81,8 +86,10 @@ export default function RegisterUserPage({ onNavigate }) {
                     <span className="badge">Gestione utenti</span>
                     <h1>Registra nuovo utente</h1>
                     <p>
-                        Compila il modulo per creare un nuovo account e
-                        consentirne l&apos;accesso al calendario.
+                        Compila il modulo per creare un nuovo account. La
+                        password impostata qui sarà temporanea: al primo accesso
+                        l&apos;utente dovrà obbligatoriamente sceglierne una
+                        personale.
                     </p>
                 </div>
 
@@ -159,7 +166,9 @@ export default function RegisterUserPage({ onNavigate }) {
 
                     <div className="register-password-grid">
                         <div className="form-field">
-                            <label htmlFor="register-password">Password</label>
+                            <label htmlFor="register-password">
+                                Password temporanea
+                            </label>
                             <input
                                 id="register-password"
                                 type="password"
@@ -169,7 +178,9 @@ export default function RegisterUserPage({ onNavigate }) {
                                     setPassword(e.target.value);
                                     clearFeedback();
                                 }}
-                                placeholder="Inserisci password"
+                                placeholder="Minimo 8 caratteri"
+                                minLength={8}
+                                maxLength={128}
                                 autoComplete="new-password"
                                 required
                                 disabled={isSubmitting}
@@ -190,6 +201,8 @@ export default function RegisterUserPage({ onNavigate }) {
                                     clearFeedback();
                                 }}
                                 placeholder="Ripeti password"
+                                minLength={8}
+                                maxLength={128}
                                 autoComplete="new-password"
                                 required
                                 disabled={isSubmitting}

@@ -1,9 +1,11 @@
+from datetime import timedelta
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
-load_dotenv(BASE_DIR / ".env", override=True)
+load_dotenv(BASE_DIR / ".env")
 
 # Evita errori oauthlib se Google restituisce scope aggiuntivi (es. 'openid') o in ordine diverso
 os.environ.setdefault("OAUTHLIB_RELAX_TOKEN_SCOPE", "1")
@@ -26,21 +28,49 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
+def is_local_url(url: str | None) -> bool:
+    if not url:
+        return False
+    hostname = (urlparse(url).hostname or "").lower()
+    return hostname in {"localhost", "127.0.0.1", "::1"}
+
+
+_FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
+_GOOGLE_REDIRECT_URI = os.environ.get(
+    "GOOGLE_REDIRECT_URI",
+    "http://localhost:8080/api/google/callback",
+)
+_IS_HTTPS = _FRONTEND_URL.strip().lower().startswith("https://")
+
+# Disabilita automaticamente OAUTHLIB_INSECURE_TRANSPORT fuori da localhost per obbligare HTTPS in produzione
+if not (is_local_url(_FRONTEND_URL) and is_local_url(_GOOGLE_REDIRECT_URI)):
+    os.environ.pop("OAUTHLIB_INSECURE_TRANSPORT", None)
+
+
 class Config:
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL",
-        "postgresql://leavemanager_user:LeaveMenager2026@localhost/leavemanager",
-    )
-    SECRET_KEY = os.environ.get("SECRET_KEY", "My-dev-very-strong-key")
+    SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL")
+    SECRET_KEY = os.environ.get("SECRET_KEY")
     RATELIMIT_STORAGE_URI = os.environ.get("RATELIMIT_STORAGE_URI", "memory://")
+    MAX_CONTENT_LENGTH = _env_int("MAX_CONTENT_LENGTH", 64 * 1024)
+
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = os.environ.get("SESSION_COOKIE_SAMESITE", "Lax")
+    SESSION_COOKIE_SECURE = _env_bool("SESSION_COOKIE_SECURE", _IS_HTTPS)
+    PERMANENT_SESSION_LIFETIME = timedelta(
+        hours=_env_int("SESSION_LIFETIME_HOURS", 12)
+    )
+
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SAMESITE = os.environ.get("REMEMBER_COOKIE_SAMESITE", "Lax")
+    REMEMBER_COOKIE_SECURE = _env_bool("REMEMBER_COOKIE_SECURE", _IS_HTTPS)
+    REMEMBER_COOKIE_DURATION = timedelta(
+        days=_env_int("REMEMBER_COOKIE_DAYS", 14)
+    )
 
     GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")
     GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET")
-    GOOGLE_REDIRECT_URI = os.environ.get(
-        "GOOGLE_REDIRECT_URI",
-        "http://localhost:8080/api/google/callback",
-    )
-    FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:5173")
+    GOOGLE_REDIRECT_URI = _GOOGLE_REDIRECT_URI
+    FRONTEND_URL = _FRONTEND_URL
     FERNET_KEY = os.environ.get("FERNET_KEY")
 
     MAIL_ENABLED = _env_bool("MAIL_ENABLED", False)

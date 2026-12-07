@@ -32,6 +32,18 @@ class User(UserMixin, db.Model):
         default="dipendente",
         server_default="dipendente",
     )
+    must_change_password = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+        server_default=db.false(),
+    )
+    session_version = db.Column(
+        db.Integer,
+        nullable=False,
+        default=1,
+        server_default="1",
+    )
     google_refresh_token = db.Column(db.Text, nullable=True)
     google_email = db.Column(db.String(255), nullable=True)
     notify_request_created = db.Column(
@@ -84,6 +96,9 @@ class User(UserMixin, db.Model):
     def is_responsabile(self) -> bool:
         return self.role == "responsabile"
 
+    def get_id(self) -> str:
+        return f"{self.id}:{self.session_version or 1}"
+
     def set_password(self, password: str) -> None:
         self.password_hash = generate_password_hash(password)
 
@@ -107,6 +122,7 @@ class User(UserMixin, db.Model):
         }
         if include_private:
             data["email"] = self.email
+            data["mustChangePassword"] = bool(self.must_change_password)
             data["googleConnected"] = bool(self.google_refresh_token)
             data["googleEmail"] = self.google_email
             data["notificationPreferences"] = self.get_notification_preferences()

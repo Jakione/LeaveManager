@@ -13,13 +13,27 @@ function parseDateRangeItem(item) {
 
 /** Sends an authenticated JSON HTTP request to the backend API and throws on non-2xx responses. */
 export async function apiRequest(endpoint, { method = "GET", body, errorMessage } = {}) {
+    const upperMethod = method.toUpperCase();
+    const headers = {};
+
+    if (upperMethod !== "GET" && upperMethod !== "HEAD") {
+        headers["X-Requested-With"] = "XMLHttpRequest";
+    }
+
+    if (body !== undefined) {
+        headers["Content-Type"] = "application/json";
+    }
+
     const options = {
-        method,
+        method: upperMethod,
         credentials: "include",
     };
 
+    if (Object.keys(headers).length > 0) {
+        options.headers = headers;
+    }
+
     if (body !== undefined) {
-        options.headers = { "Content-Type": "application/json" };
         options.body = JSON.stringify(body);
     }
 
@@ -127,6 +141,16 @@ export async function updateNotificationPreferences(preferences) {
         errorMessage: "Errore aggiornamento preferenze di notifica",
     });
     return data.notificationPreferences;
+}
+
+/** Updates the authenticated user's password (`PATCH /api/users/me/password`) and returns the refreshed user object. */
+export async function changePassword({ currentPassword, newPassword, confirmPassword }) {
+    const data = await apiRequest("/api/users/me/password", {
+        method: "PATCH",
+        body: { currentPassword, newPassword, confirmPassword },
+        errorMessage: "Errore aggiornamento password",
+    });
+    return data.user;
 }
 
 /** Fetches the global application settings (such as `requestsEnabled`). */

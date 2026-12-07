@@ -29,7 +29,8 @@ def register():
 def login():
     data = request.get_json(silent=True)
     user, remember = auth_service.authenticate_user(data)
-    login_user(user, remember=remember)
+    session.clear()
+    login_user(user, remember=remember and not user.must_change_password)
     return (
         jsonify(
             {

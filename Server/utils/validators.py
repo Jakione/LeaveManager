@@ -1,6 +1,9 @@
 from datetime import date, time
+import re
 from models import VALID_EVENT_TYPES
 from utils.errors import ValidationError
+
+CONTROL_CHARS_RE = re.compile(r"[\x00-\x1f\x7f]+")
 
 
 def parse_optional_time(raw_value, field_name: str) -> time | None:
@@ -36,7 +39,11 @@ def parse_event_payload(
         raise ValidationError("Invalid JSON payload")
 
     raw_title = data.get("title")
-    title = raw_title.strip() if isinstance(raw_title, str) else ""
+    title = (
+        CONTROL_CHARS_RE.sub(" ", raw_title).strip()
+        if isinstance(raw_title, str)
+        else ""
+    )
     if not title:
         raise ValidationError("Title is required")
     if len(title) > 200:

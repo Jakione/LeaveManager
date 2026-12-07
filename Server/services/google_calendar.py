@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import re
 import secrets
 from urllib.parse import urlencode
@@ -22,8 +22,10 @@ GOOGLE_USERINFO_URI = "https://openidconnect.googleapis.com/v1/userinfo"
 GOOGLE_OAUTH_SCOPES = [
     "openid",
     "https://www.googleapis.com/auth/userinfo.email",
-    "https://www.googleapis.com/auth/calendar.events",
+    "https://www.googleapis.com/auth/calendar.events.readonly",
 ]
+
+MAX_GOOGLE_EVENTS_RANGE_DAYS = 400
 
 
 def _get_fernet() -> Fernet:
@@ -302,6 +304,10 @@ def list_google_calendar_events(
     end_dt, time_max = _parse_iso_to_rfc3339(raw_end, "end")
     if start_dt >= end_dt:
         raise ValidationError("Il parametro 'end' deve essere successivo a 'start'.")
+    if (end_dt - start_dt) > timedelta(days=MAX_GOOGLE_EVENTS_RANGE_DAYS):
+        raise ValidationError(
+            f"L'intervallo temporale non può superare {MAX_GOOGLE_EVENTS_RANGE_DAYS} giorni."
+        )
 
     client_id = (current_app.config.get("GOOGLE_CLIENT_ID") or "").strip()
     client_secret = (current_app.config.get("GOOGLE_CLIENT_SECRET") or "").strip()

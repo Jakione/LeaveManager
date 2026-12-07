@@ -196,6 +196,24 @@ button.b:disabled {
   cursor: not-allowed;
 }
 
+/* Disabled background shell while mandatory first-login password change is active */
+.app-shell-locked {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  pointer-events: none;
+  user-select: none;
+  filter: blur(4px);
+  opacity: 0.42;
+}
+
+.locked-shell-placeholder {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 768px) {
   #root {

@@ -203,6 +203,9 @@ def create_request(actor: User, data) -> dict:
 
 
 def approve_request(request_id: int, reviewer: User) -> dict:
+    if not settings_service.is_requests_enabled():
+        raise ValidationError("The request system is currently disabled")
+
     req = db.session.get(Request, request_id)
     if not req:
         raise NotFoundError("Request not found")
@@ -225,6 +228,9 @@ def approve_request(request_id: int, reviewer: User) -> dict:
 
 
 def reject_request(request_id: int, reviewer: User) -> dict:
+    if not settings_service.is_requests_enabled():
+        raise ValidationError("The request system is currently disabled")
+
     req = db.session.get(Request, request_id)
     if not req:
         raise NotFoundError("Request not found")
@@ -275,7 +281,9 @@ def update_request(request_id: int, actor: User, data) -> dict:
     req.start_time = payload["start_time"]
     req.end_time = payload["end_time"]
     req.event_type = payload["event_type"]
+    req.created_at = datetime.now(timezone.utc)
     db.session.commit()
+    email_service.notify_responsabili_request_created(req, actor=actor)
 
     return req.to_dict()
 

@@ -1,4 +1,5 @@
 import NotificationSettings from "../components/settings/NotificationSettings.jsx";
+import PasswordSettings from "../components/settings/PasswordSettings.jsx";
 import ResponsabileSettings from "../components/settings/ResponsabileSettings.jsx";
 import { DEFAULT_PAGE } from "./pages.js";
 import "./SettingsPage.css";
@@ -68,6 +69,8 @@ export default function SettingsPage({
                         </div>
                     </dl>
                 </div>
+
+                <PasswordSettings onCurrentUserChange={onCurrentUserChange} />
 
                 <NotificationSettings
                     currentUser={currentUser}

@@ -1,5 +1,9 @@
 from extensions import db
 from models import NOTIFICATION_PREFERENCE_FIELDS, User, VALID_USER_ROLES
+from services.auth_service import (
+    MAX_LOGIN_PASSWORD_INPUT_LENGTH,
+    validate_new_password,
+)
 from utils.errors import NotFoundError, ValidationError
 from utils.user_color import DEFAULT_PALETTE, HEX_COLOR_RE, get_default_color
 
@@ -84,4 +88,49 @@ def update_notification_preferences(user: User, data) -> dict[str, bool]:
 
     db.session.commit()
     return user.get_notification_preferences()
+
+
+def change_user_password(user: User, data) -> User:
+    if not isinstance(data, dict):
+        raise ValidationError("Invalid JSON payload")
+
+    current_password = (
+        data.get("currentPassword")
+        if isinstance(data.get("currentPassword"), str)
+        else ""
+    )
+    new_password = (
+        data.get("newPassword")
+        if isinstance(data.get("newPassword"), str)
+        else ""
+    )
+
+    if not current_password:
+        raise ValidationError("Inserisci la password attuale.")
+    if len(current_password) > MAX_LOGIN_PASSWORD_INPUT_LENGTH or not user.check_password(
+        current_password
+    ):
+        raise ValidationError("La password attuale non è corretta.")
+
+    validate_new_password(new_password)
+
+    if "confirmPassword" in data and data.get("confirmPassword") is not None:
+        confirm_password = (
+            data.get("confirmPassword")
+            if isinstance(data.get("confirmPassword"), str)
+            else ""
+        )
+        if new_password != confirm_password:
+            raise ValidationError("Le password non coincidono.")
+
+    if user.check_password(new_password):
+        raise ValidationError(
+            "La nuova password deve essere diversa da quella attuale."
+        )
+
+    user.set_password(new_password)
+    user.must_change_password = False
+    user.session_version = (user.session_version or 1) + 1
+    db.session.commit()
+    return user
 

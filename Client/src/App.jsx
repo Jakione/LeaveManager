@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import ForcePasswordChangeModal from './components/auth/ForcePasswordChangeModal.jsx'
 import Header from './components/layout/Header.jsx'
 import Footer from './components/layout/Footer.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -18,6 +19,7 @@ export default function App() {
   const [activePage, setActivePage] = useState(DEFAULT_PAGE);
 
   const isResponsabile = currentUser?.role === 'responsabile';
+  const mustChangePassword = Boolean(currentUser?.mustChangePassword);
 
   useEffect(() => {
       const url = new URL(window.location.href);
@@ -32,13 +34,14 @@ export default function App() {
       const bootstrapSession = async () => {
           try {
               const user = await getCurrentUser();
-              const settings = await getSettings().catch((err) => {
-                  console.error("Error fetching settings from server:", err);
-                  return { requestsEnabled: true };
-              });
-
               setCurrentUser(user);
-              setRequestsEnabled(Boolean(settings.requestsEnabled));
+              if (!user?.mustChangePassword) {
+                  const settings = await getSettings().catch((err) => {
+                      console.error("Error fetching settings from server:", err);
+                      return { requestsEnabled: true };
+                  });
+                  setRequestsEnabled(Boolean(settings.requestsEnabled));
+              }
           } catch (error) {
               if (error.status !== 401) {
                   console.error("Error fetching currentUser from server:", error);
@@ -53,7 +56,7 @@ export default function App() {
   }, []);
 
   const refreshPendingRequestsCount = useCallback(async () => {
-      if (!isResponsabile || !requestsEnabled) {
+      if (!isResponsabile || !requestsEnabled || mustChangePassword) {
           setPendingRequestsCount(0);
           return;
       }
@@ -64,10 +67,10 @@ export default function App() {
       } catch (error) {
           console.error("Error fetching pending requests:", error);
       }
-  }, [isResponsabile, requestsEnabled]);
+  }, [isResponsabile, requestsEnabled, mustChangePassword]);
 
   useEffect(() => {
-      if (!isResponsabile || !requestsEnabled) {
+      if (!isResponsabile || !requestsEnabled || mustChangePassword) {
           return undefined;
       }
 
@@ -88,16 +91,28 @@ export default function App() {
       return () => {
           isCancelled = true;
       };
-  }, [currentUser?.userId, isResponsabile, requestsEnabled]);
+  }, [currentUser?.userId, isResponsabile, requestsEnabled, mustChangePassword]);
 
   const handleLoginSuccess = async (user) => {
       setCurrentUser(user);
       setActivePage(DEFAULT_PAGE);
+      if (!user?.mustChangePassword) {
+          try {
+              const settings = await getSettings();
+              setRequestsEnabled(Boolean(settings.requestsEnabled));
+          } catch (error) {
+              console.error("Error fetching settings after login:", error);
+          }
+      }
+  };
+
+  const handlePasswordChanged = async (updatedUser) => {
+      setCurrentUser(updatedUser);
       try {
           const settings = await getSettings();
           setRequestsEnabled(Boolean(settings.requestsEnabled));
       } catch (error) {
-          console.error("Error fetching settings after login:", error);
+          console.error("Error fetching settings after password change:", error);
       }
   };
 
@@ -131,6 +146,45 @@ export default function App() {
 
   if (!currentUser) {
       return <LoginPage onLoginSuccess={handleLoginSuccess} />;
+  }
+
+  if (mustChangePassword) {
+      return (
+          <>
+              <div
+                  className="app-shell-locked"
+                  inert={true}
+                  aria-hidden="true"
+              >
+                  <Header
+                      user={currentUser}
+                      isResponsabile={isResponsabile}
+                      requestsEnabled={false}
+                      pendingRequestsCount={0}
+                      activePage={DEFAULT_PAGE}
+                      onNavigate={() => {}}
+                      onLogout={() => {}}
+                      onUserChange={() => {}}
+                  />
+                  <main className="locked-shell-placeholder">
+                      <section className="wrap">
+                          <h1>Calendario bloccato</h1>
+                          <p className="status-message">
+                              Completa il cambio della password temporanea per
+                              accedere a LeaveManager.
+                          </p>
+                      </section>
+                  </main>
+                  <Footer />
+              </div>
+
+              <ForcePasswordChangeModal
+                  userName={currentUser.name}
+                  onPasswordChanged={handlePasswordChanged}
+                  onLogout={handleLogout}
+              />
+          </>
+      );
   }
 
   const resolvedPage = canAccessPage(activePage, {

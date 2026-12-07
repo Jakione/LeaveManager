@@ -1,6 +1,7 @@
-from flask import Blueprint, jsonify, request
-from flask_login import current_user, login_required
-from services import user_service
+from flask import Blueprint, jsonify, request, session
+from flask_login import current_user, login_required, login_user
+from extensions import limiter
+from services import auth_service, user_service
 from utils.decorators import responsabile_required
 
 users_bp = Blueprint("users", __name__, url_prefix="/api/users")
@@ -38,4 +39,24 @@ def update_my_notification_preferences():
     data = request.get_json(silent=True)
     preferences = user_service.update_notification_preferences(current_user, data)
     return jsonify({"notificationPreferences": preferences}), 200
+
+
+@users_bp.route("/me/password", methods=["PATCH", "POST"])
+@login_required
+@limiter.limit("10 per minute")
+def change_my_password():
+    data = request.get_json(silent=True)
+    actor = current_user._get_current_object()
+    updated_user = user_service.change_user_password(actor, data)
+    session.clear()
+    login_user(updated_user)
+    return (
+        jsonify(
+            {
+                "message": "Password aggiornata con successo",
+                "user": auth_service.serialize_authenticated_user(updated_user),
+            }
+        ),
+        200,
+    )
 

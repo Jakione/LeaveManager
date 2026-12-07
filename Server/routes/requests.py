@@ -22,13 +22,13 @@ def create_request():
     return jsonify(request_service.create_request(current_user, data)), 201
 
 
-@requests_bp.route("/<int:request_id>/approve", methods=["PATCH", "POST"])
+@requests_bp.route("/<int:request_id>/approve", methods=["PATCH"])
 @responsabile_required
 def approve_request(request_id: int):
     return jsonify(request_service.approve_request(request_id, current_user)), 200
 
 
-@requests_bp.route("/<int:request_id>/reject", methods=["PATCH", "POST"])
+@requests_bp.route("/<int:request_id>/reject", methods=["PATCH"])
 @responsabile_required
 def reject_request(request_id: int):
     return jsonify(request_service.reject_request(request_id, current_user)), 200

@@ -1,3 +1,7 @@
+from flask import Flask, jsonify
+from flask_limiter.errors import RateLimitExceeded
+
+
 class ServiceError(Exception):
     status_code = 400
 
@@ -26,3 +30,22 @@ class NotFoundError(ServiceError):
 
 class ConflictError(ServiceError):
     status_code = 409
+
+
+def register_error_handlers(app: Flask) -> None:
+    @app.errorhandler(ServiceError)
+    def handle_service_error(err: ServiceError):
+        return jsonify({"error": err.message}), err.status_code
+
+    @app.errorhandler(RateLimitExceeded)
+    def handle_rate_limit_exceeded(err: RateLimitExceeded):
+        return (
+            jsonify(
+                {
+                    "error": "Troppe richieste ravvicinate. Attendi qualche istante e riprova.",
+                    "limit": err.description,
+                }
+            ),
+            429,
+        )
+

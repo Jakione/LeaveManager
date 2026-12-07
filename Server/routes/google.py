@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, redirect, request, session
 from flask_login import current_user, login_required
+from extensions import limiter
 from services import auth_service, google_calendar
 
 google_bp = Blueprint("google", __name__, url_prefix="/api/google")
@@ -55,6 +56,7 @@ def disconnect():
 
 @google_bp.route("/events", methods=["GET"])
 @login_required
+@limiter.limit("30 per minute")
 def get_google_events():
     events = google_calendar.list_google_calendar_events(
         user=current_user,
