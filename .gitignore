@@ -11,3 +11,7 @@ instance/
 
 # Node
 node_modules/
+
+
+# Documentation
+docu.md

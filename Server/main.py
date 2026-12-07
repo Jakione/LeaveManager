@@ -3,7 +3,6 @@ from config import Config, _env_bool
 from extensions import cors, db, limiter, login_manager, mail, migrate
 from routes import register_blueprints
 from services.scheduler_jobs import init_scheduler
-from utils.cli import register_cli_commands
 from utils.errors import register_error_handlers
 from utils.security import (
     configure_proxy_fix,
@@ -40,7 +39,6 @@ def create_app(test_config: dict | None = None) -> Flask:
     register_security_hooks(app, allowed_origin)
     register_error_handlers(app)
     register_blueprints(app)
-    register_cli_commands(app)
     init_scheduler(app)
 
     return app

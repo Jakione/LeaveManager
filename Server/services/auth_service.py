@@ -130,23 +130,6 @@ def register_user(data, *, actor=None) -> dict:
     return serialize_authenticated_user(new_user)
 
 
-def create_admin_user(
-    *,
-    name: str,
-    email: str,
-    password: str,
-    must_change_password: bool = False,
-) -> dict:
-    new_user = _create_user_account(
-        name=name,
-        email=email,
-        password=password,
-        role="responsabile",
-        must_change_password=must_change_password,
-    )
-    return serialize_authenticated_user(new_user)
-
-
 def authenticate_user(data) -> tuple[User, bool]:
     payload = data if isinstance(data, dict) else {}
     email = (
