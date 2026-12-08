@@ -17,35 +17,35 @@ const NOTIFICATION_ITEMS = [
         label: "Nuova richiesta ricevuta",
         description:
             "Ricevi un'email quando viene inviata una richiesta in attesa di approvazione.",
-        responsabileOnly: true,
+        role: "responsabile",
     },
     {
         key: "requestApproved",
         label: "Richiesta approvata",
         description:
             "Ricevi un'email quando una tua richiesta viene approvata da un Responsabile.",
-        responsabileOnly: false,
+        role: "dipendente",
     },
     {
         key: "requestRejected",
         label: "Richiesta rifiutata",
         description:
             "Ricevi un'email quando una tua richiesta viene rifiutata.",
-        responsabileOnly: false,
+        role: "dipendente",
     },
     {
         key: "autoApproved",
         label: "Richiesta autoapprovata (silenzio assenso)",
         description:
             "Ricevi un'email quando una tua richiesta viene approvata automaticamente alla scadenza.",
-        responsabileOnly: false,
+        role: "dipendente",
     },
     {
         key: "upcomingEvent",
         label: "Promemoria prima dell'inizio di un evento",
         description:
             "Ricevi un promemoria 7 giorni e 3 giorni prima dell'inizio di ferie, permessi o assenze.",
-        responsabileOnly: false,
+        role: "all",
     },
 ];
 
@@ -72,8 +72,9 @@ export default function NotificationSettings({
         ...(currentUser?.notificationPreferences || {}),
     };
 
+    const activeRole = isResponsabile ? "responsabile" : "dipendente";
     const visibleItems = NOTIFICATION_ITEMS.filter(
-        (item) => !item.responsabileOnly || isResponsabile
+        (item) => item.role === "all" || item.role === activeRole
     );
 
     const isAnySaving = Object.keys(pendingKeys).length > 0;
