@@ -2,7 +2,6 @@
 
 Full-stack web application for shared management of company leave, time off, and sick days, built with **Flask** (Python) and **PostgreSQL** on the backend and **React + Vite** on the frontend.
 
----
 
 ## Prerequisites
 
@@ -12,7 +11,6 @@ Before proceeding with the installation, make sure the following tools are insta
 - **Node.js 20.19+** or **22.12+** (including `npm`; required by Vite 8)
 - **PostgreSQL 14+** (running locally with a dedicated database created, e.g., `leavemanager`)
 
----
 
 ## Installation and Setup
 
@@ -114,7 +112,6 @@ python main.py
 
 The backend will listen on `http://localhost:8080`.
 
----
 
 ### 2. Frontend (React + Vite)
 
@@ -139,8 +136,6 @@ npm run dev
 The application will be available in your browser at `http://localhost:5173`.
 
 > **Note:** the client targets the backend at `http://localhost:8080` by default. If the server runs on a different host or port, override it by setting `VITE_API_BASE_URL` in a `Client/.env` file.
-
----
 
 ## Optional External Services
 
