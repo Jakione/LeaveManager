@@ -1,0 +1,15 @@
+Flask>=3.0
+Flask-APScheduler>=1.13
+Flask-CORS>=4.0
+Flask-Limiter>=3.5
+Flask-Login>=0.6
+Flask-Mailman>=1.1
+Flask-Migrate>=4.0
+Flask-SQLAlchemy>=3.1
+cryptography>=42.0
+google-api-python-client>=2.100
+google-auth>=2.20
+google-auth-oauthlib>=1.2
+psycopg2-binary>=2.9
+python-dotenv>=1.0
+requests>=2.31
