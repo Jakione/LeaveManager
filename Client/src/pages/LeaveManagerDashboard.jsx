@@ -229,12 +229,7 @@ export default function LeaveManagerDashboard({
                 <UpcomingEventsCard
                     events={visibleCalendarEvents}
                     getUserColor={getUserColor}
-                    currentUserId={currentUser?.userId ?? null}
-                    isResponsabile={isResponsabile}
-                    requestsEnabled={requestsEnabled}
                     onEventClick={openEditModal}
-                    onEventChange={handleCalendarEventChange}
-
                 />
                 <LegendCard
                     users={users}

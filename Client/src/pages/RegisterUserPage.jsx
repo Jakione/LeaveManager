@@ -80,9 +80,9 @@ export default function RegisterUserPage({ onNavigate }) {
     };
 
     return (
-        <main className="register-user-page">
-            <section className="wrap register-user-card">
-                <div className="register-user-header">
+        <main className="page-shell">
+            <section className="wrap page-card register-user-card">
+                <div className="page-header">
                     <span className="badge">Gestione utenti</span>
                     <h1>Registra nuovo utente</h1>
                     <p>
@@ -215,7 +215,6 @@ export default function RegisterUserPage({ onNavigate }) {
                         <select
                             id="register-role"
                             name="role"
-                            className="register-role-select"
                             value={role}
                             onChange={(e) => {
                                 setRole(e.target.value);

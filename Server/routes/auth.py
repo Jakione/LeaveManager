@@ -18,7 +18,7 @@ def register():
     return (
         jsonify(
             {
-                "message": "User registered successfully",
+                "message": "Utente registrato con successo.",
                 "user": user_dict,
             }
         ),
@@ -37,7 +37,7 @@ def login():
     return (
         jsonify(
             {
-                "message": "Logged in successfully",
+                "message": "Accesso effettuato con successo.",
                 "user": auth_service.serialize_authenticated_user(user),
             }
         ),
@@ -50,11 +50,11 @@ def login():
 def logout():
     session.clear()
     logout_user()
-    return jsonify({"message": "Logged out successfully"}), 200
+    return jsonify({"message": "Logout effettuato con successo."}), 200
 
 
 @auth_bp.route("/me", methods=["GET"])
 def me():
     if not current_user.is_authenticated:
-        raise UnauthorizedError("Unauthorized")
+        raise UnauthorizedError("Non autenticato.")
     return jsonify({"user": auth_service.serialize_authenticated_user(current_user)}), 200

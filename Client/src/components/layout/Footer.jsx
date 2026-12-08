@@ -10,9 +10,7 @@ export default function Footer() {
             </p>
 
             <ul className="footer-links">
-                <li><a href="#">Privacy</a></li>
-                <li><a href="#">Terms</a></li>
-                <li><a href="#">Support</a></li>
+                <li><a href="https://github.com/Jakione/LeaveManager">Git Hub</a></li>          
             </ul>
         </footer>
     );

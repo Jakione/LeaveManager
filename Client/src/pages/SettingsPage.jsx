@@ -17,9 +17,9 @@ export default function SettingsPage({
     const roleLabel = isResponsabile ? "Responsabile" : "Dipendente";
 
     return (
-        <main className="settings-page">
-            <section className="wrap settings-card">
-                <div className="settings-header">
+        <main className="page-shell">
+            <section className="wrap page-card settings-card">
+                <div className="page-header">
                     <span className="badge">Account</span>
                     <h1>Impostazioni</h1>
                     <p>
@@ -91,7 +91,7 @@ export default function SettingsPage({
                     />
                 )}
 
-                <div className="settings-actions">
+                <div className="page-actions">
                     <button
                         type="button"
                         className="b"

@@ -53,28 +53,28 @@ def _create_user_account(
     cleaned_color = color.strip() if isinstance(color, str) else ""
 
     if not cleaned_name or not cleaned_email or not cleaned_password:
-        raise ValidationError("Name, email and password are required")
+        raise ValidationError("Nome, email e password sono obbligatori.")
 
     if len(cleaned_name) > 100:
-        raise ValidationError("Name must be 100 characters or fewer")
+        raise ValidationError("Il nome non può superare i 100 caratteri.")
 
     if len(cleaned_email) > 120 or not EMAIL_RE.match(cleaned_email):
-        raise ValidationError("Please provide a valid email address")
+        raise ValidationError("Inserisci un indirizzo email valido.")
 
     validate_new_password(cleaned_password)
 
     if cleaned_role not in VALID_USER_ROLES:
-        raise ValidationError("role must be 'responsabile' or 'dipendente'")
+        raise ValidationError("Il ruolo deve essere 'responsabile' oppure 'dipendente'.")
 
     has_custom_color = bool(HEX_COLOR_RE.match(cleaned_color))
     if cleaned_color and not has_custom_color:
-        raise ValidationError("color must be a valid hex color (#RRGGBB)")
+        raise ValidationError("Il colore deve essere un valore esadecimale valido (#RRGGBB).")
 
     existing_user = db.session.scalar(
         db.select(User).where(User.email == cleaned_email)
     )
     if existing_user:
-        raise ConflictError("Email already registered")
+        raise ConflictError("Questo indirizzo email è già registrato.")
 
     new_user = User(
         name=cleaned_name,
@@ -93,17 +93,17 @@ def _create_user_account(
         db.session.commit()
     except IntegrityError as exc:
         db.session.rollback()
-        raise ConflictError("Email already registered") from exc
+        raise ConflictError("Questo indirizzo email è già registrato.") from exc
 
     return new_user
 
 
 def register_user(data, *, actor=None) -> dict:
     if actor is None or not getattr(actor, "is_authenticated", False):
-        raise UnauthorizedError("Unauthorized")
+        raise UnauthorizedError("Non autenticato.")
     if not getattr(actor, "is_responsabile", False):
         raise ForbiddenError(
-            "Forbidden: only users with role 'responsabile' can perform this action"
+            "Accesso negato: operazione riservata agli utenti con ruolo 'responsabile'."
         )
 
     payload = data if isinstance(data, dict) else {}
@@ -116,7 +116,7 @@ def register_user(data, *, actor=None) -> dict:
     elif isinstance(raw_role, str):
         role = raw_role
     else:
-        raise ValidationError("role must be 'responsabile' or 'dipendente'")
+        raise ValidationError("Il ruolo deve essere 'responsabile' oppure 'dipendente'.")
     color = payload.get("color") if isinstance(payload.get("color"), str) else ""
 
     new_user = _create_user_account(
@@ -141,17 +141,17 @@ def authenticate_user(data) -> tuple[User, bool]:
     remember = bool(payload.get("remember", False))
 
     if not email or not password:
-        raise ValidationError("Email and password are required")
+        raise ValidationError("Email e password sono obbligatorie.")
 
     if len(password) > MAX_LOGIN_PASSWORD_INPUT_LENGTH:
-        raise UnauthorizedError("Invalid email or password")
+        raise UnauthorizedError("Email o password non validi.")
 
     user = db.session.scalar(db.select(User).where(User.email == email))
     if not user:
         check_password_hash(_DUMMY_PASSWORD_HASH, password)
-        raise UnauthorizedError("Invalid email or password")
+        raise UnauthorizedError("Email o password non validi.")
 
     if not user.check_password(password):
-        raise UnauthorizedError("Invalid email or password")
+        raise UnauthorizedError("Email o password non validi.")
 
     return user, remember

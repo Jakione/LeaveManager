@@ -25,6 +25,12 @@
   --danger-soft: rgba(239, 68, 68, 0.14);
   --danger-border: rgba(239, 68, 68, 0.4);
   --danger-solid: #dc2626;
+
+  /* Warning feedback tokens */
+  --warning-text: #fde68a;
+  --warning-text-strong: #fef3c7;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --warning-border: rgba(245, 158, 11, 0.4);
 }
 
 *,
@@ -66,6 +72,16 @@ body {
   padding: 16px 0;
 }
 
+/* Standard top-aligned inner page layout */
+.page-shell {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 16px 0;
+}
+
 .status-message {
   margin: 0;
   color: var(--text-muted);
@@ -82,6 +98,32 @@ body {
   flex-direction: column;
   gap: 18px;
   width: 100%;
+}
+
+.page-card.wrap {
+  padding: 32px 28px;
+  gap: 22px;
+}
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.page-header h1 {
+  margin-top: 4px;
+}
+
+.page-header p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.page-actions {
+  display: flex;
+  justify-content: flex-end;
 }
 
 h1 {
@@ -107,7 +149,7 @@ h1 {
   padding: 3px 10px;
 }
 
-/* Shared Form Field (label + text/date/password inputs) */
+/* Shared Form Controls (inputs & selects) */
 .form-field {
   display: flex;
   flex-direction: column;
@@ -120,7 +162,9 @@ h1 {
   color: var(--text-main);
 }
 
-.form-field input {
+.form-field input,
+.form-field select,
+.ui-select {
   width: 100%;
   padding: 10px 12px;
   font-size: 0.92rem;
@@ -134,23 +178,99 @@ h1 {
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
+.form-field select,
+.ui-select {
+  cursor: pointer;
+}
+
 .form-field input::placeholder {
   color: var(--dn-out);
 }
 
-.form-field input:hover:not(:disabled) {
+.form-field input:hover:not(:disabled),
+.form-field select:hover:not(:disabled),
+.ui-select:hover:not(:disabled) {
   border-color: var(--dn-in);
 }
 
-.form-field input:focus {
+.form-field input:focus,
+.form-field select:focus,
+.ui-select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
   background-color: var(--cell-in);
 }
 
-.form-field input:disabled {
+.form-field input:disabled,
+.form-field select:disabled,
+.ui-select:disabled {
   opacity: 0.65;
   cursor: not-allowed;
+}
+
+/* Shared Toggle Switch */
+.toggle-switch {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  padding: 3px;
+  border-radius: 999px;
+  background-color: var(--bg-hover);
+  border: 1px solid var(--border-color);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.toggle-switch:hover:not(:disabled) {
+  border-color: var(--dn-in);
+}
+
+.toggle-switch.is-on {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.toggle-switch.is-on:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.toggle-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.toggle-switch:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.toggle-switch-thumb {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.toggle-switch.is-on .toggle-switch-thumb {
+  transform: translateX(22px);
+}
+
+.toggle-switch.is-compact {
+  width: 44px;
+  height: 24px;
+}
+
+.toggle-switch.is-compact .toggle-switch-thumb {
+  width: 16px;
+  height: 16px;
+}
+
+.toggle-switch.is-compact.is-on .toggle-switch-thumb {
+  transform: translateX(20px);
 }
 
 /* Buttons */
@@ -228,6 +348,10 @@ button.b:disabled {
   .wrap {
     padding: 16px;
     border-radius: 14px;
+  }
+
+  .page-card.wrap {
+    padding: 24px 20px;
   }
 
   h1 {

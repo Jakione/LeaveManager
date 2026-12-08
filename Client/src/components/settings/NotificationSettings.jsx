@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import ErrorBanner from "../ui/ErrorBanner.jsx";
 import { updateNotificationPreferences } from "../../services/api.js";
+import "./NotificationSettings.css";
 
 const DEFAULT_PREFERENCES = {
     requestCreated: true,
@@ -190,13 +191,13 @@ export default function NotificationSettings({
                                 role="switch"
                                 aria-checked={isChecked}
                                 aria-label={item.label}
-                                className={`settings-switch ${
+                                className={`toggle-switch ${
                                     isChecked ? "is-on" : ""
                                 }`}
                                 onClick={() => handleToggle(item.key)}
                                 disabled={isSavingRow}
                             >
-                                <span className="settings-switch-thumb" />
+                                <span className="toggle-switch-thumb" />
                             </button>
                         </li>
                     );

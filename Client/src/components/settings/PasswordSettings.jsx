@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { changePassword } from "../../services/api.js";
 import ErrorBanner from "../ui/ErrorBanner.jsx";
+import "./PasswordSettings.css";
 
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 128;

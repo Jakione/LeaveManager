@@ -9,7 +9,7 @@ def responsabile_required(fn):
     def wrapper(*args, **kwargs):
         if not current_user.is_responsabile:
             raise ForbiddenError(
-                "Forbidden: only users with role 'responsabile' can perform this action"
+                "Accesso negato: operazione riservata agli utenti con ruolo 'responsabile'."
             )
         return fn(*args, **kwargs)
 

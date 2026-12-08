@@ -1,4 +1,4 @@
-import './WarningBanner.css';
+import './Banner.css';
 
 export default function WarningBanner({
     message,
@@ -10,15 +10,15 @@ export default function WarningBanner({
     }
 
     return (
-        <div className="warning-banner" role="status">
-            <span className="warning-banner-text">
+        <div className="banner banner-warning" role="status">
+            <span className="banner-text">
                 {title && <strong>{title} </strong>}
                 {message}
             </span>
             {onDismiss && (
                 <button
                     type="button"
-                    className="warning-banner-dismiss"
+                    className="banner-dismiss"
                     onClick={onDismiss}
                 >
                     Chiudi

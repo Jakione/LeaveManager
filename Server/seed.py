@@ -1,5 +1,9 @@
+import os
+
+os.environ["SCHEDULER_ENABLED"] = "false"
+
 from extensions import db
-from main import create_app
+from main import app
 from models import AppSettings, User
 from utils.user_color import FALLBACK_COLOR, get_default_color
 
@@ -9,8 +13,6 @@ DEMO_ADMIN_PASSWORD = "Password123!"
 
 
 def seed_database() -> None:
-    app = create_app({"SCHEDULER_ENABLED": False})
-
     with app.app_context():
         AppSettings.get_solo()
 

@@ -1,0 +1,175 @@
+.settings-toggle-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.settings-days-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.settings-days-control input {
+  width: 62px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: center;
+  color-scheme: dark;
+  outline: none;
+}
+
+.settings-days-control input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.settings-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.settings-status-hint {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+}
+
+.settings-pending-warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--warning-text);
+  background-color: var(--warning-soft);
+  border: 1px solid var(--warning-border);
+}
+
+.settings-pending-warning strong {
+  color: var(--warning-text-strong);
+  font-weight: 600;
+}
+
+.settings-pending-link {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  background-color: rgba(245, 158, 11, 0.18);
+  color: var(--warning-text-strong);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.settings-pending-link:hover {
+  background-color: rgba(245, 158, 11, 0.32);
+  border-color: rgba(245, 158, 11, 0.72);
+  color: #ffffff;
+}
+
+.settings-muted-note {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.settings-users-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+.settings-user-ident {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-user-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-self-badge {
+  font-size: 0.68rem;
+  padding: 1px 7px;
+}
+
+.settings-role-select.ui-select {
+  width: auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.settings-register-header {
+  align-items: center;
+}
+
+.settings-register-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .settings-register-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .settings-register-btn {
+    width: 100%;
+  }
+
+  .settings-user-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .settings-pending-warning {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .settings-pending-link {
+    width: 100%;
+    text-align: center;
+  }
+}

@@ -46,4 +46,4 @@ def update_request(request_id: int):
 @login_required
 def cancel_request(request_id: int):
     request_service.cancel_request(request_id, current_user)
-    return jsonify({"message": "Request cancelled successfully", "id": request_id}), 200
+    return jsonify({"message": "Richiesta annullata con successo.", "id": request_id}), 200

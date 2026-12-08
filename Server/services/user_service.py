@@ -19,12 +19,12 @@ def get_default_colors() -> list[str]:
 
 def update_user_role(user_id: int, data) -> dict:
     if not isinstance(data, dict):
-        raise ValidationError("Invalid JSON payload")
+        raise ValidationError("Payload JSON non valido.")
 
     raw_role = data.get("role")
     role = raw_role.strip().lower() if isinstance(raw_role, str) else ""
     if role not in VALID_USER_ROLES:
-        raise ValidationError("role must be 'responsabile' or 'dipendente'")
+        raise ValidationError("Il ruolo deve essere 'responsabile' oppure 'dipendente'.")
 
     # Acquisisce row lock in ordine deterministico (User.id ASC) con FOR UPDATE
     # per impedire deadlock e race condition sul conteggio dell'ultimo responsabile.
@@ -39,7 +39,7 @@ def update_user_role(user_id: int, data) -> dict:
         target_user = next((user for user in locked_users if user.id == user_id), None)
         if not target_user:
             db.session.rollback()
-            raise NotFoundError("User not found")
+            raise NotFoundError("Utente non trovato.")
 
         if target_user.is_responsabile:
             other_responsabili = [
@@ -50,7 +50,7 @@ def update_user_role(user_id: int, data) -> dict:
             if not other_responsabili:
                 db.session.rollback()
                 raise ValidationError(
-                    "Cannot remove the 'responsabile' role from the last remaining responsabile"
+                    "Impossibile rimuovere il ruolo di Responsabile all'unico Responsabile rimasto."
                 )
     else:
         target_user = db.session.scalar(
@@ -61,7 +61,7 @@ def update_user_role(user_id: int, data) -> dict:
         )
         if not target_user:
             db.session.rollback()
-            raise NotFoundError("User not found")
+            raise NotFoundError("Utente non trovato.")
 
     was_demoted = target_user.is_responsabile and role != "responsabile"
     target_user.role = role
@@ -74,11 +74,11 @@ def update_user_role(user_id: int, data) -> dict:
 
 def update_user_color(user_id: int, data) -> dict:
     if not isinstance(data, dict):
-        raise ValidationError("Invalid JSON payload")
+        raise ValidationError("Payload JSON non valido.")
 
     target_user = db.session.get(User, user_id)
     if not target_user:
-        raise NotFoundError("User not found")
+        raise NotFoundError("Utente non trovato.")
 
     raw_color = data.get("color")
     if raw_color is None or raw_color == "":
@@ -86,7 +86,7 @@ def update_user_color(user_id: int, data) -> dict:
     elif isinstance(raw_color, str) and HEX_COLOR_RE.match(raw_color.strip()):
         next_color = raw_color.strip().lower()
     else:
-        raise ValidationError("color must be a valid hex color (#RRGGBB)")
+        raise ValidationError("Il colore deve essere un valore esadecimale valido (#RRGGBB).")
 
     target_user.color = next_color
     db.session.commit()
@@ -96,19 +96,19 @@ def update_user_color(user_id: int, data) -> dict:
 
 def update_notification_preferences(user: User, data) -> dict[str, bool]:
     if not isinstance(data, dict) or not data:
-        raise ValidationError("Invalid JSON payload")
+        raise ValidationError("Payload JSON non valido.")
 
     unknown_keys = [
         key for key in data if key not in NOTIFICATION_PREFERENCE_FIELDS
     ]
     if unknown_keys:
         raise ValidationError(
-            f"Unknown notification preference field(s): {', '.join(unknown_keys)}"
+            f"Campo/i preferenze di notifica non riconosciuto/i: {', '.join(unknown_keys)}."
         )
 
     for key, value in data.items():
         if not isinstance(value, bool):
-            raise ValidationError(f"{key} must be a boolean")
+            raise ValidationError(f"Il campo '{key}' deve essere un valore booleano.")
 
     for key, value in data.items():
         setattr(user, NOTIFICATION_PREFERENCE_FIELDS[key], value)
@@ -119,7 +119,7 @@ def update_notification_preferences(user: User, data) -> dict[str, bool]:
 
 def change_user_password(user: User, data) -> User:
     if not isinstance(data, dict):
-        raise ValidationError("Invalid JSON payload")
+        raise ValidationError("Payload JSON non valido.")
 
     current_password = (
         data.get("currentPassword")

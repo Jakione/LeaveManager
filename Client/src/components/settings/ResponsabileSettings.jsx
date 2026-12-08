@@ -6,6 +6,7 @@ import {
     updateSettings,
     updateUserRole,
 } from "../../services/api.js";
+import "./ResponsabileSettings.css";
 
 export default function ResponsabileSettings({
     currentUserId,
@@ -146,13 +147,13 @@ export default function ResponsabileSettings({
                         role="switch"
                         aria-checked={Boolean(requestsEnabled)}
                         aria-label="Attiva o disattiva il sistema di richieste"
-                        className={`settings-switch ${
+                        className={`toggle-switch ${
                             requestsEnabled ? "is-on" : ""
                         }`}
                         onClick={handleToggleRequestsSystem}
                         disabled={isSavingSettings || hasBlockingPendingRequests}
                     >
-                        <span className="settings-switch-thumb" />
+                        <span className="toggle-switch-thumb" />
                     </button>
                 </div>
 
@@ -236,13 +237,13 @@ export default function ResponsabileSettings({
                             role="switch"
                             aria-checked={autoApproveEnabled}
                             aria-label="Attiva o disattiva il silenzio assenso"
-                            className={`settings-switch ${
+                            className={`toggle-switch ${
                                 autoApproveEnabled ? "is-on" : ""
                             }`}
                             onClick={handleToggleAutoApprove}
                             disabled={isSavingSettings}
                         >
-                            <span className="settings-switch-thumb" />
+                            <span className="toggle-switch-thumb" />
                         </button>
                     </div>
                 </div>
@@ -317,7 +318,7 @@ export default function ResponsabileSettings({
                                     </div>
 
                                     <select
-                                        className="settings-role-select"
+                                        className="ui-select settings-role-select"
                                         aria-label={`Ruolo di ${user.name}`}
                                         value={user.role || "dipendente"}
                                         disabled={updatingUserId !== null}

@@ -13,6 +13,8 @@ instance/
 # Node
 node_modules/
 
+# Editor
+.vscode/
 
 # Documentation
 docu.md

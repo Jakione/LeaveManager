@@ -199,9 +199,9 @@ export default function RequestsPage({
     };
 
     return (
-        <main className="requests-page">
-            <section className="wrap requests-card">
-                <div className="requests-header">
+        <main className="page-shell">
+            <section className="wrap page-card requests-card">
+                <div className="page-header">
                     <span className="badge">
                         {isResponsabile ? "Responsabili" : "Richieste team"}
                     </span>
@@ -262,7 +262,7 @@ export default function RequestsPage({
                     </ul>
                 )}
 
-                <div className="requests-actions">
+                <div className="page-actions">
                     <button
                         type="button"
                         className="b"

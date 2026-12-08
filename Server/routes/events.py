@@ -32,4 +32,4 @@ def update_event(event_id: int):
 @login_required
 def delete_event(event_id: int):
     event_service.delete_event(event_id, current_user)
-    return jsonify({"message": "Event deleted successfully", "id": event_id}), 200
+    return jsonify({"message": "Evento eliminato con successo.", "id": event_id}), 200

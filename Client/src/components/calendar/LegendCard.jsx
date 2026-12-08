@@ -27,7 +27,7 @@ export default function LegendCard({
 
             <div className="legend-list" role="list">
                 {sortedUsers.length === 0 ? (
-                    <span>No users available</span>
+                    <span>Nessun utente disponibile</span>
                 ) : (
                     sortedUsers.map((user) => {
                         const userColor = getUserColor ? getUserColor(user.userId) : user.color;

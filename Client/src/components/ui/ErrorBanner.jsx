@@ -1,4 +1,4 @@
-import './ErrorBanner.css';
+import './Banner.css';
 
 export default function ErrorBanner({ message, onDismiss }) {
     if (!message) {
@@ -6,12 +6,12 @@ export default function ErrorBanner({ message, onDismiss }) {
     }
 
     return (
-        <div className="error-banner" role="alert">
-            <span className="error-banner-text">{message}</span>
+        <div className="banner banner-error" role="alert">
+            <span className="banner-text">{message}</span>
             {onDismiss && (
                 <button
                     type="button"
-                    className="error-banner-dismiss"
+                    className="banner-dismiss"
                     onClick={onDismiss}
                 >
                     Chiudi

@@ -51,15 +51,13 @@ def _request_type_label(raw_type: str | None) -> str | None:
     return REQUEST_TYPE_LABELS.get(normalized)
 
 
-def _get_frontend_urls() -> tuple[str | None, str | None]:
+def _get_frontend_url() -> str | None:
     base_url = (current_app.config.get("FRONTEND_URL") or "").strip().rstrip("/")
-    if not base_url:
-        return None, None
-    return base_url, base_url
+    return base_url or None
 
 
 def _build_item_context(item: Request | Event) -> dict:
-    app_url, settings_url = _get_frontend_urls()
+    frontend_url = _get_frontend_url()
     return {
         "event_title": item.title,
         "event_type": _event_type_label(item.event_type),
@@ -68,8 +66,8 @@ def _build_item_context(item: Request | Event) -> dict:
         "start_time": _format_time(item.start_time),
         "end_time": _format_time(item.end_time),
         "request_type_label": _request_type_label(getattr(item, "request_type", None)),
-        "app_url": app_url,
-        "settings_url": settings_url,
+        "app_url": frontend_url,
+        "settings_url": frontend_url,
     }
 
 

@@ -1,0 +1,63 @@
+.banner {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.banner-dismiss {
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.banner-error {
+  color: var(--danger-text);
+  background-color: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+}
+
+.banner-error .banner-dismiss {
+  background-color: var(--danger-soft);
+  border: 1px solid var(--danger-border);
+  color: var(--danger-text-hover);
+}
+
+.banner-error .banner-dismiss:hover {
+  background-color: rgba(239, 68, 68, 0.28);
+  border-color: rgba(239, 68, 68, 0.6);
+  color: #ffffff;
+}
+
+.banner-warning {
+  color: var(--warning-text);
+  background-color: var(--warning-soft);
+  border: 1px solid var(--warning-border);
+}
+
+.banner-warning .banner-text strong {
+  color: var(--warning-text-strong);
+  font-weight: 600;
+}
+
+.banner-warning .banner-dismiss {
+  background-color: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: var(--warning-text-strong);
+}
+
+.banner-warning .banner-dismiss:hover {
+  background-color: rgba(245, 158, 11, 0.3);
+  border-color: rgba(245, 158, 11, 0.65);
+  color: #ffffff;
+}

@@ -446,14 +446,14 @@ export default function EventModal({
                             role="switch"
                             aria-checked={isAllDay}
                             aria-label="Evento tutto il giorno"
-                            className={`event-modal-switch ${isAllDay ? 'is-on' : ''}`}
+                            className={`toggle-switch is-compact ${isAllDay ? 'is-on' : ''}`}
                             disabled={isReadOnly || isBusy}
                             onClick={() => {
                                 setIsAllDay((prev) => !prev);
                                 if (error) setError('');
                             }}
                         >
-                            <span className="event-modal-switch-thumb" />
+                            <span className="toggle-switch-thumb" />
                         </button>
                     </div>
 

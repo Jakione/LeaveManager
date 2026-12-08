@@ -23,19 +23,19 @@ def _resolve_target_user(actor: User, data: dict) -> User:
         return actor
 
     if isinstance(raw_user_id, bool) or not isinstance(raw_user_id, int) or raw_user_id <= 0:
-        raise ValidationError("userId must be a positive integer")
+        raise ValidationError("L'identificativo utente deve essere un intero positivo.")
 
     if raw_user_id == actor.id:
         return actor
 
     if not actor.is_responsabile:
         raise ForbiddenError(
-            "Forbidden: only users with role 'responsabile' can create events for other users"
+            "Accesso negato: solo i Responsabili possono creare eventi per altri utenti."
         )
 
     target_user = db.session.get(User, raw_user_id)
     if not target_user:
-        raise NotFoundError("Selected user not found")
+        raise NotFoundError("Utente selezionato non trovato.")
 
     return target_user
 
@@ -70,25 +70,25 @@ def create_event_or_request(actor: User, data) -> tuple[dict, bool]:
     return {**created_request, "isRequest": True}, True
 
 
-def _ensure_can_mutate_event(event: Event, actor: User, action_verb: str) -> None:
+def _ensure_can_mutate_event(event: Event, actor: User, action_label: str) -> None:
     if actor.is_responsabile:
         return
     if settings_service.is_requests_enabled(for_share=True):
         db.session.rollback()
         raise ForbiddenError(
-            f"Employees cannot directly {action_verb} events while the request system is enabled"
+            f"I dipendenti non possono {action_label} direttamente gli eventi mentre il sistema di richieste è attivo."
         )
     if event.user_id != actor.id:
         db.session.rollback()
-        raise ForbiddenError(f"You can only {action_verb.split()[0]} your own events")
+        raise ForbiddenError(f"Puoi {action_label} solo i tuoi eventi.")
 
 
 def update_event(event_id: int, actor: User, data) -> dict:
     event = db.session.get(Event, event_id)
     if not event:
-        raise NotFoundError("Event not found")
+        raise NotFoundError("Evento non trovato.")
 
-    _ensure_can_mutate_event(event, actor, "edit or move")
+    _ensure_can_mutate_event(event, actor, "modificare o spostare")
 
     payload = parse_event_payload(
         data if data is not None else {},
@@ -111,9 +111,9 @@ def update_event(event_id: int, actor: User, data) -> dict:
 def delete_event(event_id: int, actor: User) -> None:
     event = db.session.get(Event, event_id)
     if not event:
-        raise NotFoundError("Event not found")
+        raise NotFoundError("Evento non trovato.")
 
-    _ensure_can_mutate_event(event, actor, "delete")
+    _ensure_can_mutate_event(event, actor, "eliminare")
 
     db.session.delete(event)
     db.session.commit()

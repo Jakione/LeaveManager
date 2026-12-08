@@ -78,9 +78,9 @@ export default function UserColorsPage({
     };
 
     return (
-        <main className="user-colors-page">
-            <section className="wrap user-colors-card">
-                <div className="user-colors-header">
+        <main className="page-shell">
+            <section className="wrap page-card user-colors-card">
+                <div className="page-header">
                     <span className="badge">Gestione utenti</span>
                     <h1>Colori utenti</h1>
                     <p>
@@ -132,7 +132,7 @@ export default function UserColorsPage({
                     )}
                 </div>
 
-                <div className="user-colors-footer">
+                <div className="page-actions">
                     <button
                         type="button"
                         className="b"

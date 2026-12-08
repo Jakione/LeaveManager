@@ -25,7 +25,7 @@ export default function LoginPage({ onLoginSuccess }) {
             setError(
                 err.status
                     ? err.message
-                    : "Unable to reach the server. Please try again."
+                    : "Impossibile contattare il server. Riprova."
             );
         } finally {
             setIsSubmitting(false);
@@ -34,11 +34,11 @@ export default function LoginPage({ onLoginSuccess }) {
 
     return (
         <main className="centered-page">
-            <section className="wrap login-card">
-                <div className="login-header">
+            <section className="wrap page-card login-card">
+                <div className="page-header">
                     <span className="badge">LeaveManager</span>
-                    <h1>Sign in</h1>
-                    <p>Enter your credentials to access the calendar.</p>
+                    <h1>Accedi</h1>
+                    <p>Inserisci le tue credenziali per accedere al calendario.</p>
                 </div>
 
                 <form className="login-form" onSubmit={handleSubmit}>
@@ -50,7 +50,7 @@ export default function LoginPage({ onLoginSuccess }) {
                             name="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="name@example.com"
+                            placeholder="nome@esempio.it"
                             autoComplete="email"
                             required
                             disabled={isSubmitting}
@@ -65,7 +65,7 @@ export default function LoginPage({ onLoginSuccess }) {
                             name="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Enter your password"
+                            placeholder="Inserisci la tua password"
                             autoComplete="current-password"
                             required
                             disabled={isSubmitting}
@@ -79,7 +79,7 @@ export default function LoginPage({ onLoginSuccess }) {
                         className="b primary login-submit"
                         disabled={isSubmitting}
                     >
-                        {isSubmitting ? "Signing in..." : "Sign in"}
+                        {isSubmitting ? "Accesso in corso..." : "Accedi"}
                     </button>
                 </form>
             </section>

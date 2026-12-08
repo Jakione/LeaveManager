@@ -2,7 +2,6 @@ import os
 from urllib.parse import urlparse
 from flask import Flask, jsonify, request
 from flask_login import LoginManager, current_user
-from werkzeug.middleware.proxy_fix import ProxyFix
 from config import is_local_url
 from extensions import db
 from models import User
@@ -68,47 +67,8 @@ def validate_security_config(app: Flask) -> tuple[str, str]:
     is_local_env = is_local_url(frontend_url) and is_local_url(redirect_uri)
     if not is_local_env:
         os.environ.pop("OAUTHLIB_INSECURE_TRANSPORT", None)
-        ratelimit_uri = (
-            app.config.get("RATELIMIT_STORAGE_URI") or "memory://"
-        ).strip().lower()
-        if (
-            not app.config.get("TESTING")
-            and not app.debug
-            and ratelimit_uri.startswith("memory://")
-            and not app.config.get("ALLOW_IN_MEMORY_RATELIMIT", False)
-        ):
-            raise RuntimeError(
-                "In produzione configura RATELIMIT_STORAGE_URI su Redis (es. redis://localhost:6379/0) "
-                "per condividere il rate limit tra i worker, oppure imposta ALLOW_IN_MEMORY_RATELIMIT=true "
-                "solo in caso di singolo processo."
-            )
 
     return frontend_url, allowed_origin
-
-
-def configure_proxy_fix(app: Flask) -> None:
-    raw_count = app.config.get("TRUSTED_PROXY_COUNT", 0)
-    try:
-        trusted_proxies = int(raw_count or 0)
-    except (TypeError, ValueError) as exc:
-        raise RuntimeError(
-            "TRUSTED_PROXY_COUNT deve essere un intero maggiore o uguale a 0."
-        ) from exc
-
-    if trusted_proxies < 0:
-        raise RuntimeError(
-            "TRUSTED_PROXY_COUNT non può essere negativo."
-        )
-
-    if trusted_proxies > 0:
-        app.wsgi_app = ProxyFix(  # type: ignore[assignment]
-            app.wsgi_app,
-            x_for=trusted_proxies,
-            x_proto=trusted_proxies,
-            x_host=trusted_proxies,
-            x_port=trusted_proxies,
-            x_prefix=trusted_proxies,
-        )
 
 
 def register_auth_loaders(login_manager: LoginManager) -> None:
@@ -132,7 +92,7 @@ def register_auth_loaders(login_manager: LoginManager) -> None:
 
     @login_manager.unauthorized_handler
     def unauthorized():
-        return jsonify({"error": "Unauthorized"}), 401
+        return jsonify({"error": "Non autenticato."}), 401
 
 
 def register_security_hooks(app: Flask, allowed_origin: str) -> None:

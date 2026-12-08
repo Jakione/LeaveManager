@@ -46,7 +46,7 @@ def disconnect():
     return (
         jsonify(
             {
-                "message": "Google account disconnected successfully",
+                "message": "Account Google scollegato con successo.",
                 "user": auth_service.serialize_authenticated_user(current_user),
             }
         ),

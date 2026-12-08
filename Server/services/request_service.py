@@ -32,7 +32,9 @@ def _apply_request_approval(req: Request, reviewer_id: int | None = None) -> Eve
         req.event_id = resulting_event.id
     elif req_type == "update":
         if not req.event:
-            raise ConflictError("Cannot approve update: original event no longer exists")
+            raise ConflictError(
+                "Impossibile approvare la modifica: l'evento originale non esiste più."
+            )
         if req.event.start_date != req.start_date:
             req.event.last_reminder_sent_at = None
         req.event.title = req.title
@@ -44,7 +46,9 @@ def _apply_request_approval(req: Request, reviewer_id: int | None = None) -> Eve
         resulting_event = req.event
     elif req_type == "delete":
         if not req.event:
-            raise ConflictError("Cannot approve delete: original event no longer exists")
+            raise ConflictError(
+                "Impossibile approvare l'eliminazione: l'evento originale non esiste più."
+            )
         db.session.delete(req.event)
         req.event_id = None
 
@@ -60,10 +64,10 @@ def _resolve_request_owner_id(actor: User, data: dict, target_event: Event | Non
     if target_event is not None:
         if raw_user_id is not None:
             if isinstance(raw_user_id, bool) or not isinstance(raw_user_id, int) or raw_user_id <= 0:
-                raise ValidationError("userId must be a positive integer")
+                raise ValidationError("L'identificativo utente deve essere un intero positivo.")
             if raw_user_id != target_event.user_id:
                 raise ValidationError(
-                    "userId does not match the owner of the target event"
+                    "L'utente indicato non corrisponde al proprietario dell'evento selezionato."
                 )
         return target_event.user_id
 
@@ -71,19 +75,19 @@ def _resolve_request_owner_id(actor: User, data: dict, target_event: Event | Non
         return actor.id
 
     if isinstance(raw_user_id, bool) or not isinstance(raw_user_id, int) or raw_user_id <= 0:
-        raise ValidationError("userId must be a positive integer")
+        raise ValidationError("L'identificativo utente deve essere un intero positivo.")
 
     if raw_user_id == actor.id:
         return actor.id
 
     if not actor.is_responsabile:
         raise ForbiddenError(
-            "Forbidden: only users with role 'responsabile' can create requests for other users"
+            "Accesso negato: solo i Responsabili possono creare richieste per altri utenti."
         )
 
     target_user = db.session.get(User, raw_user_id)
     if not target_user:
-        raise NotFoundError("Selected user not found")
+        raise NotFoundError("Utente selezionato non trovato.")
 
     return target_user.id
 
@@ -140,7 +144,7 @@ def list_requests(actor: User, raw_status: str | None = None) -> list[dict]:
         status_filter = raw_status.strip().lower()
         if status_filter not in VALID_REQUEST_STATUSES:
             raise ValidationError(
-                "status filter must be 'pending', 'approved', or 'rejected'"
+                "Il filtro di stato deve essere 'pending', 'approved' oppure 'rejected'."
             )
         stmt = stmt.where(Request.status == status_filter)
 
@@ -172,7 +176,7 @@ def create_request(actor: User, data) -> dict:
     settings_service.ensure_requests_enabled()
 
     if not isinstance(data, dict):
-        raise ValidationError("Invalid JSON payload")
+        raise ValidationError("Payload JSON non valido.")
 
     raw_type = data.get("requestType")
     request_type = (
@@ -181,20 +185,24 @@ def create_request(actor: User, data) -> dict:
         else "create"
     )
     if request_type not in VALID_REQUEST_TYPES:
-        raise ValidationError("requestType must be 'create', 'update', or 'delete'")
+        raise ValidationError(
+            "Il tipo di richiesta deve essere 'create', 'update' oppure 'delete'."
+        )
 
     target_event = None
     if request_type in ("update", "delete"):
         raw_event_id = data.get("eventId")
         if not isinstance(raw_event_id, int) or isinstance(raw_event_id, bool):
-            raise ValidationError("eventId is required for update and delete requests")
+            raise ValidationError(
+                "L'identificativo dell'evento è obbligatorio per le richieste di modifica o eliminazione."
+            )
 
         target_event = db.session.get(Event, raw_event_id)
         if not target_event:
-            raise NotFoundError("Target event not found")
+            raise NotFoundError("Evento di riferimento non trovato.")
 
         if not actor.is_responsabile and target_event.user_id != actor.id:
-            raise ForbiddenError("You can only submit requests for your own events")
+            raise ForbiddenError("Puoi inviare richieste solo per i tuoi eventi.")
 
         existing_pending = db.session.scalar(
             db.select(Request).where(
@@ -203,7 +211,7 @@ def create_request(actor: User, data) -> dict:
             )
         )
         if existing_pending:
-            raise ConflictError("There is already a pending request for this event")
+            raise ConflictError("Esiste già una richiesta in attesa per questo evento.")
 
     if request_type == "delete":
         payload = {
@@ -250,17 +258,25 @@ def _get_request_for_update(request_id: int) -> Request | None:
     )
 
 
+def _format_already_reviewed_message(status: str | None) -> str:
+    if status == "approved":
+        return "La richiesta è già stata approvata."
+    if status == "rejected":
+        return "La richiesta è già stata rifiutata."
+    return "La richiesta è già stata elaborata."
+
+
 def approve_request(request_id: int, reviewer: User) -> dict:
     settings_service.ensure_requests_enabled()
 
     req = _get_request_for_update(request_id)
     if not req:
         db.session.rollback()
-        raise NotFoundError("Request not found")
+        raise NotFoundError("Richiesta non trovata.")
 
     if req.status != "pending":
         db.session.rollback()
-        raise ConflictError(f"Request has already been {req.status}")
+        raise ConflictError(_format_already_reviewed_message(req.status))
 
     resulting_event = _apply_request_approval(req, reviewer_id=reviewer.id)
     db.session.commit()
@@ -282,11 +298,11 @@ def reject_request(request_id: int, reviewer: User) -> dict:
     req = _get_request_for_update(request_id)
     if not req:
         db.session.rollback()
-        raise NotFoundError("Request not found")
+        raise NotFoundError("Richiesta non trovata.")
 
     if req.status != "pending":
         db.session.rollback()
-        raise ConflictError(f"Request has already been {req.status}")
+        raise ConflictError(_format_already_reviewed_message(req.status))
 
     req.status = "rejected"
     req.reviewed_by_id = reviewer.id
@@ -307,26 +323,28 @@ def update_request(request_id: int, actor: User, data) -> dict:
     req = _get_request_for_update(request_id)
     if not req:
         db.session.rollback()
-        raise NotFoundError("Request not found")
+        raise NotFoundError("Richiesta non trovata.")
 
     if req.user_id != actor.id:
         db.session.rollback()
-        raise ForbiddenError("You can only edit your own requests")
+        raise ForbiddenError("Puoi modificare solo le tue richieste.")
 
     if req.status != "pending":
         db.session.rollback()
-        raise ConflictError("Only pending requests can be edited")
+        raise ConflictError("Solo le richieste in attesa possono essere modificate.")
 
     req_type = req.request_type or "create"
     if req_type == "delete":
         db.session.rollback()
         raise ValidationError(
-            "Delete requests cannot be edited; cancel it if no longer needed"
+            "Le richieste di eliminazione non possono essere modificate; annullala se non è più necessaria."
         )
 
     if req_type == "update" and not req.event:
         db.session.rollback()
-        raise ConflictError("Cannot edit update request: original event no longer exists")
+        raise ConflictError(
+            "Impossibile modificare la richiesta: l'evento originale non esiste più."
+        )
 
     payload = parse_event_payload(
         data if data is not None else {},
@@ -379,15 +397,15 @@ def cancel_request(request_id: int, actor: User) -> None:
     req = _get_request_for_update(request_id)
     if not req:
         db.session.rollback()
-        raise NotFoundError("Request not found")
+        raise NotFoundError("Richiesta non trovata.")
 
     if not actor.is_responsabile and req.user_id != actor.id:
         db.session.rollback()
-        raise ForbiddenError("You can only cancel your own requests")
+        raise ForbiddenError("Puoi annullare solo le tue richieste.")
 
     if req.status != "pending":
         db.session.rollback()
-        raise ConflictError("Only pending requests can be cancelled")
+        raise ConflictError("Solo le richieste in attesa possono essere annullate.")
 
     db.session.delete(req)
     db.session.commit()

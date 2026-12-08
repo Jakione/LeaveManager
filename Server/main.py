@@ -5,7 +5,6 @@ from routes import register_blueprints
 from services.scheduler_jobs import init_scheduler
 from utils.errors import register_error_handlers
 from utils.security import (
-    configure_proxy_fix,
     register_auth_loaders,
     register_security_hooks,
     validate_security_config,
@@ -21,7 +20,6 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.config.update(test_config)
 
     frontend_url, allowed_origin = validate_security_config(app)
-    configure_proxy_fix(app)
 
     cors.init_app(
         app,

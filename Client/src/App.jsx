@@ -139,7 +139,7 @@ export default function App() {
   if (isAuthLoading) {
       return (
           <main className="centered-page">
-              <p className="status-message">Checking session...</p>
+              <p className="status-message">Verifica sessione in corso...</p>
           </main>
       );
   }

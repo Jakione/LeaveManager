@@ -36,26 +36,28 @@ def ensure_requests_enabled() -> AppSettings:
     settings = get_settings_row(for_share=True)
     if not settings.requests_enabled:
         db.session.rollback()
-        raise ValidationError("The request system is currently disabled")
+        raise ValidationError("Il sistema di richieste è attualmente disattivato.")
     return settings
 
 
 def update_settings(data) -> dict:
     if not isinstance(data, dict) or not data:
-        raise ValidationError("Invalid JSON payload")
+        raise ValidationError("Payload JSON non valido.")
 
     if "requestsEnabled" in data and not isinstance(data["requestsEnabled"], bool):
-        raise ValidationError("requestsEnabled must be a boolean")
+        raise ValidationError("Il campo 'requestsEnabled' deve essere un valore booleano.")
 
     if "autoApproveEnabled" in data and not isinstance(
         data["autoApproveEnabled"], bool
     ):
-        raise ValidationError("autoApproveEnabled must be a boolean")
+        raise ValidationError("Il campo 'autoApproveEnabled' deve essere un valore booleano.")
 
     if "autoApproveDays" in data:
         days = data["autoApproveDays"]
         if isinstance(days, bool) or not isinstance(days, int) or not (1 <= days <= 365):
-            raise ValidationError("autoApproveDays must be an integer between 1 and 365")
+            raise ValidationError(
+                "Il numero di giorni per il silenzio assenso deve essere un intero compreso tra 1 e 365."
+            )
 
     settings = get_settings_row(for_update=True)
 

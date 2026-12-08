@@ -242,7 +242,7 @@ export async function login({ email, password, remember = false }) {
     const data = await apiRequest("/api/login", {
         method: "POST",
         body: { email, password, remember },
-        errorMessage: "Login failed. Please try again",
+        errorMessage: "Accesso non riuscito. Riprova.",
     });
     return data.user;
 }
