@@ -359,8 +359,7 @@ Per abilitare la sincronizzazione in sola lettura con Google Calendar:
 
 ## Presentazione del Progetto
 
-<!-- [DA AGGIORNARE CON IL PERCORSO REALE] -->
-[Scarica la presentazione (PDF)](./docs/presentazione.pdf) — `[DA AGGIORNARE CON IL PERCORSO REALE]`
+[Scarica la presentazione (PDF)](./docs/SlidePresentazione.pdf)
 
 
 ## Dichiarazione sull'Uso di Strumenti di AI
